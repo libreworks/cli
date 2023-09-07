@@ -1,5 +1,8 @@
+import { Builder } from "@libreworks/container";
+
 export class Hello {
   public sayHello() {
-    return 'hello, world!';
+    new Builder();
+    return "hello, world!";
   }
 }

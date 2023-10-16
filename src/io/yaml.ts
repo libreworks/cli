@@ -1,48 +1,11 @@
-import { chmod, mkdir, readFile, writeFile } from "fs/promises";
-import { dirname } from "path";
+import { readFile } from "fs/promises";
 import { parse, stringify } from "yaml";
+import { File } from "./file.js";
 
 /**
  * Used to read and write YAML configuration files.
  */
-export class Yaml {
-  #filename: string;
-  #encoding: BufferEncoding;
-
-  /**
-   * Creates a new Yaml object.
-   *
-   * @param filename - The name of the file to wrap.
-   * @param - The file encoding, `utf8` by default.
-   */
-  public constructor(filename: string, encoding: BufferEncoding = "utf8") {
-    this.#filename = filename;
-    this.#encoding = encoding;
-  }
-
-  /**
-   * @returns The YAML filename.
-   */
-  public get filename(): string {
-    return this.#filename;
-  }
-
-  /**
-   * @returns The file encoding. (e.g. `utf8`)
-   */
-  public get encoding(): string {
-    return this.#encoding;
-  }
-
-  /**
-   * Change the mode of the file.
-   *
-   * @param mode - The octal mode to set.
-   */
-  public chmod(mode: number): Promise<void> {
-    return chmod(this.#filename, mode);
-  }
-
+export class YamlFile extends File {
   /**
    * Read the contents of the configuration file.
    *
@@ -50,7 +13,7 @@ export class Yaml {
    */
   public async read(): Promise<Record<string, any>> {
     try {
-      const contents = await readFile(this.#filename, this.#encoding);
+      const contents = await readFile(this.filename, this.encoding);
       return parse(contents);
     } catch (e) {
       return {};
@@ -63,8 +26,7 @@ export class Yaml {
    * @param config - The new configuration.
    * @returns Resolves with `undefined` if successful.
    */
-  public async write(config: Record<string, any>) {
-    await mkdir(dirname(this.#filename), { recursive: true });
-    await writeFile(this.#filename, stringify(config), this.#encoding);
+  public write(config: Record<string, any>): Promise<void> {
+    return this.save(stringify(config));
   }
 }

@@ -1,27 +1,36 @@
 import * as fs from "fs/promises";
 import * as tmp from "tmp-promise";
-import { Yaml } from "../../src/io/yaml.js";
+import { YamlFile } from "../../src/io/yaml.js";
 
 describe("Yaml", function () {
   describe("#construct", function () {
     test("should get the right directory", async function () {
       const filename = "/tmp/foobar.yml";
-      const obj = new Yaml(filename);
+      const obj = new YamlFile(filename);
       expect(obj.filename).toStrictEqual(filename);
       expect(obj.encoding).toStrictEqual("utf8");
+      expect(obj.mode).toBeUndefined();
     });
 
     test("should use a different encoding", async function () {
       const filename = "/tmp/barfoo.yml";
       const encoding: BufferEncoding = "utf16le";
-      const obj = new Yaml(filename, encoding);
+      const obj = new YamlFile(filename, encoding);
       expect(obj.encoding).toBe(encoding);
+    });
+
+    test("should use a different mode", async function () {
+      const filename = "/tmp/barfoo.yml";
+      const encoding: BufferEncoding = "utf16le";
+      const mode: number = 0o600;
+      const obj = new YamlFile(filename, encoding, mode);
+      expect(obj.mode).toBe(mode);
     });
   });
 
   describe("#read", function () {
     test("should return empty in case of error", async function () {
-      const obj = new Yaml("/tmp/non-existent-miles-config-file.yml");
+      const obj = new YamlFile("/tmp/non-existent-miles-config-file.yml");
       expect(await obj.read()).toStrictEqual({});
     });
 
@@ -29,7 +38,7 @@ describe("Yaml", function () {
       const { path: fpath, cleanup } = await tmp.file();
       try {
         await fs.writeFile(fpath, "abc:\n    def: ghi");
-        const obj = new Yaml(fpath);
+        const obj = new YamlFile(fpath);
         const expected = {
           abc: {
             def: "ghi",
@@ -53,7 +62,7 @@ describe("Yaml", function () {
             biz: "buz",
           },
         };
-        const obj = new Yaml(fpath);
+        const obj = new YamlFile(fpath);
         await obj.write(input);
         const contents = await fs.readFile(fpath, "utf8");
         expect(contents).toStrictEqual(expected);
@@ -61,15 +70,18 @@ describe("Yaml", function () {
         await cleanup();
       }
     });
-  });
 
-  describe("#chmod", function () {
-    test("should chmod the file", async function () {
+    test("should write file permissions", async function () {
       const { path: fpath, cleanup } = await tmp.file();
       try {
-        await fs.writeFile(fpath, "abc:\n    def: ghi");
-        const obj = new Yaml(fpath);
-        await obj.chmod(0o600);
+        const input = {
+          foo: {
+            bar: "baz",
+            biz: "buz",
+          },
+        };
+        const obj = new YamlFile(fpath, "utf8", 0o600);
+        await obj.write(input);
         const stats = await fs.stat(fpath);
         const unixFilePermissions =
           // eslint-disable-next-line no-bitwise

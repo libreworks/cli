@@ -1,4 +1,4 @@
-export type Primitive = number | string | boolean;
+import { Primitive } from "../types.js";
 
 /**
  * A configuration object.

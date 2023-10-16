@@ -1,4 +1,4 @@
-import { ValueSet } from "../../src/config/value-set.js";
+import { ValueSet } from "../../src/util/value-set.js";
 
 describe("ValueSet", function () {
   describe("#construct", function () {

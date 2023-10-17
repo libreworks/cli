@@ -14,7 +14,15 @@ const project = new typescript.TypeScriptProject({
   homepage: "https://libreworks.github.io/cli/",
   bugsUrl: "https://github.com/libreworks/cli/issues",
 
-  deps: ["@libreworks/container", "yaml"],
+  deps: [
+    "@libreworks/container",
+    "yaml",
+    "winston",
+    "logform",
+    "triple-beam",
+    "ora",
+    "chalk",
+  ],
   devDeps: ["@jest/globals", "ts-log", "tmp-promise"],
 
   minNodeVersion: "18.0.0",

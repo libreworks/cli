@@ -100,6 +100,26 @@
       "type": "runtime"
     },
     {
+      "name": "chalk",
+      "type": "runtime"
+    },
+    {
+      "name": "logform",
+      "type": "runtime"
+    },
+    {
+      "name": "ora",
+      "type": "runtime"
+    },
+    {
+      "name": "triple-beam",
+      "type": "runtime"
+    },
+    {
+      "name": "winston",
+      "type": "runtime"
+    },
+    {
       "name": "yaml",
       "type": "runtime"
     }

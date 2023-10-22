@@ -22,8 +22,9 @@ const project = new typescript.TypeScriptProject({
     "triple-beam",
     "ora",
     "chalk",
+    "promptly",
   ],
-  devDeps: ["@jest/globals", "ts-log", "tmp-promise"],
+  devDeps: ["@jest/globals", "@types/promptly", "ts-log", "tmp-promise"],
 
   minNodeVersion: "18.0.0",
   workflowNodeVersion: "18.x",
@@ -33,6 +34,7 @@ const project = new typescript.TypeScriptProject({
       module: "node16",
       lib: ["DOM", "ES2022"],
       target: "es2022",
+      allowUnreachableCode: true,
     },
   },
 

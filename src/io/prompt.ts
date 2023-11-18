@@ -11,15 +11,15 @@ export type InputValidator<T> = (value: any) => T;
  * @returns The validator function
  */
 export function createEmptyValidator(
-  failureMessage: string
+  failureMessage: string,
 ): InputValidator<string>;
 export function createEmptyValidator<T>(
   failureMessage: string,
-  inputFilter: InputValidator<T>
+  inputFilter: InputValidator<T>,
 ): InputValidator<T>;
 export function createEmptyValidator<T = string>(
   failureMessage: string,
-  inputFilter?: InputValidator<T>
+  inputFilter?: InputValidator<T>,
 ) {
   const filter =
     inputFilter instanceof Function
@@ -43,17 +43,17 @@ export function createEmptyValidator<T = string>(
  */
 export function createRegExpValidator(
   pattern: RegExp | string,
-  failureMessage: string
+  failureMessage: string,
 ): InputValidator<string>;
 export function createRegExpValidator<T>(
   pattern: RegExp | string,
   failureMessage: string,
-  inputFilter: InputValidator<T>
+  inputFilter: InputValidator<T>,
 ): InputValidator<T>;
 export function createRegExpValidator<T = string>(
   pattern: RegExp | string,
   failureMessage: string,
-  inputFilter?: InputValidator<T>
+  inputFilter?: InputValidator<T>,
 ) {
   const regularExpression =
     pattern instanceof RegExp ? pattern : new RegExp(`${pattern}`);
@@ -86,17 +86,17 @@ export function createRegExpValidator<T = string>(
 export async function prompt<T>(
   message: string,
   validator?: InputValidator<T>,
-  hidden: boolean = false
+  hidden: boolean = false,
 ): Promise<T> {
   try {
     const options = hidden
       ? { silent: true, trim: false, replace: "*", default: "" }
       : {};
     // If the prompted value is invalid, promptly will catch error and retry.
-    return ((await promptly.prompt(message, {
+    return (await promptly.prompt(message, {
       validator,
       ...options,
-    })) as unknown) as T;
+    })) as unknown as T;
   } catch (e) {
     // Handle the error caused by the user sending an interruption signal.
     // @ts-ignore
@@ -233,7 +233,7 @@ export class YesNoPrompt extends Prompt<boolean> {
     }
     super(
       { hint, intro },
-      createRegExpValidator(regexp, "You must enter Y, y, N, or n", filter)
+      createRegExpValidator(regexp, "You must enter Y, y, N, or n", filter),
     );
   }
 }

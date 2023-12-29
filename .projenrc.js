@@ -23,6 +23,7 @@ const project = new typescript.TypeScriptProject({
     "ora",
     "chalk",
     "promptly",
+    "commander",
   ],
   devDeps: ["@jest/globals", "@types/promptly", "ts-log", "tmp-promise"],
 

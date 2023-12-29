@@ -3,9 +3,28 @@
 import type { Ora } from "ora";
 
 /**
+ * A loading progress indicator
+ */
+export interface Spinner {
+  /**
+   * If the spinner is active, fail it.
+   */
+  fail(): void;
+
+  /**
+   * Spins the loading indicator as long as the supplied promise is in-flight.
+   *
+   * @param promise - The promise to watch.
+   * @param text - The text to show next to the spinner.
+   * @returns The original promise.
+   */
+  spinForPromise<T>(promise: Promise<T>, text?: string): Promise<T>;
+}
+
+/**
  * A loading progress indicator.
  */
-export class Spinner {
+export class OraSpinner implements Spinner {
   #spinner: Ora;
 
   /**

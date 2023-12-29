@@ -1,15 +1,14 @@
 import promptly, { Options as PromptlyOptions } from "promptly";
+import type {
+  MessageFormatter,
+  InputValidator,
+  StreamProvider,
+} from "./types.js";
 import { IDENTITY } from "./util/fn.js";
 import {
-  InputValidator,
   createEmptyValidator,
   createRegExpValidator,
 } from "./util/validator.js";
-
-/**
- * A function that formats the prompt message.
- */
-export type Formatter = (message: string) => string;
 
 /**
  * Constructor parameters for the Prompt class.
@@ -17,9 +16,9 @@ export type Formatter = (message: string) => string;
 export interface PromptOptions
   extends Omit<PromptlyOptions, "validator" | "input" | "output"> {
   /**
-   * A function to format the message to display before the user input.
+   * A function to format the message displayed before the user input.
    */
-  readonly formatter?: Formatter;
+  readonly formatter?: MessageFormatter;
 }
 
 /**
@@ -79,7 +78,7 @@ export class Prompt<T = string> {
   /**
    * The message producer function; must return a string
    */
-  readonly #formatter: Formatter;
+  readonly #formatter: MessageFormatter;
 
   /**
    * Creates a new Prompt.
@@ -160,20 +159,16 @@ export class Prompt<T = string> {
   }
 
   /**
-   * Dispatches a Prompt object and retrieves the user input.
+   * Display a prompt to the user and await their input or selection.
    *
    * If the user sends the interrupt signal while we're prompting for input,
    * this method catches the Error and calls `process.exit(0)`.
    *
-   * @param stdin - The stdin stream
-   * @param stdout - The stdout stream
+   * @param streams - The streams helper
    * @returns The Promised sanitized value, or rejects when invalid.
    * @ignore
    */
-  public async read(
-    stdin: NodeJS.ReadableStream,
-    stdout: NodeJS.WritableStream,
-  ): Promise<T> {
+  public async read(streams: StreamProvider): Promise<T> {
     try {
       // Call the formatter to produce the message to present to the user.
       const message = this.#formatter(this.#message);
@@ -182,8 +177,8 @@ export class Prompt<T = string> {
       // If the prompted value is invalid, promptly will catch error and retry.
       return (await promptly.prompt(message, {
         ...this.#options,
-        input: stdin,
-        output: stdout,
+        input: streams.stdin,
+        output: streams.stdout,
       })) as unknown as T;
     } catch (e) {
       // Handle the error caused by the user sending an interruption signal.

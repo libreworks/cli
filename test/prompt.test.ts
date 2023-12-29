@@ -1,7 +1,7 @@
 import { jest } from "@jest/globals";
 // @ts-ignore
 import promptly from "promptly";
-import { Prompt } from "../../src/prompt.js";
+import { Prompt } from "../src/prompt.js";
 
 describe("Prompt", () => {
   describe("#read", () => {
@@ -14,7 +14,7 @@ describe("Prompt", () => {
         .mockImplementation(() => Promise.resolve(expected));
       const object = new Prompt(message, validator);
       try {
-        const actual = await object.read(process.stdin, process.stdout);
+        const actual = await object.read(process);
         expect(actual).toBe(expected);
         expect(stub1).toHaveBeenCalledTimes(1);
         expect(stub1).toHaveBeenCalledWith(
@@ -38,9 +38,9 @@ describe("Prompt", () => {
         .mockImplementation(() => undefined);
       const object = new Prompt(message, validator);
       try {
-        await expect(() =>
-          object.read(process.stdin, process.stdout),
-        ).rejects.toMatchObject({ name: "Error" });
+        await expect(() => object.read(process)).rejects.toMatchObject({
+          name: "Error",
+        });
         expect(stub1).toHaveBeenCalledTimes(1);
         expect(stub1).toHaveBeenCalledWith(
           message,
@@ -63,9 +63,7 @@ describe("Prompt", () => {
         .mockRejectedValue(new Error(errorMessage));
       const object = new Prompt(message, validator);
       try {
-        await expect(() =>
-          object.read(process.stdin, process.stdout),
-        ).rejects.toMatchObject({
+        await expect(() => object.read(process)).rejects.toMatchObject({
           name: "Error",
           message: errorMessage,
         });
@@ -74,6 +72,70 @@ describe("Prompt", () => {
           message,
           expect.objectContaining({ validator }),
         );
+      } finally {
+        stub1.mockRestore();
+      }
+    });
+  });
+
+  describe("#required", () => {
+    test("should behave as expected", async () => {
+      const intro = "Enter the value";
+      const failureMessage = "Empty values are not allowed";
+      const expected = "";
+      const obj = new Prompt(intro);
+      const actual = obj.required(failureMessage);
+      expect(actual).toBeInstanceOf(Prompt);
+      expect(actual).not.toBe(obj);
+      const stub1 = jest
+        .spyOn(promptly, "prompt")
+        .mockImplementation((_: string, opts: any) => {
+          const { validator } = opts;
+          expect(() => {
+            validator("");
+          }).toThrow({
+            name: "Error",
+            message: failureMessage,
+          });
+          return Promise.resolve(expected);
+        });
+      try {
+        const result = await actual.read(process);
+        expect(result).toBe(expected);
+        expect(stub1).toHaveBeenCalledTimes(1);
+        expect(stub1).toHaveBeenCalledWith(intro, expect.anything());
+      } finally {
+        stub1.mockRestore();
+      }
+    });
+  });
+
+  describe("#matching", () => {
+    test("should behave as expected", async () => {
+      const intro = "Enter the value";
+      const failureMessage = "Value must match pattern";
+      const expected = "";
+      const obj = new Prompt(intro);
+      const actual = obj.matching("^a-z+$", failureMessage);
+      expect(actual).toBeInstanceOf(Prompt);
+      expect(actual).not.toBe(obj);
+      const stub1 = jest
+        .spyOn(promptly, "prompt")
+        .mockImplementation((_: string, opts: any) => {
+          const { validator } = opts;
+          expect(() => {
+            validator("1234");
+          }).toThrow({
+            name: "Error",
+            message: failureMessage,
+          });
+          return Promise.resolve(expected);
+        });
+      try {
+        const result = await actual.read(process);
+        expect(result).toBe(expected);
+        expect(stub1).toHaveBeenCalledTimes(1);
+        expect(stub1).toHaveBeenCalledWith(intro, expect.anything());
       } finally {
         stub1.mockRestore();
       }
@@ -91,7 +153,7 @@ describe("Prompt", () => {
         .spyOn(promptly, "prompt")
         .mockImplementation(() => Promise.resolve(expected));
       try {
-        const actual = await obj.read(process.stdin, process.stdout);
+        const actual = await obj.read(process);
         expect(actual).toBe(expected);
         expect(stub1).toHaveBeenCalledTimes(1);
         expect(stub1).toHaveBeenCalledWith(
@@ -114,7 +176,7 @@ describe("Prompt", () => {
         .mockImplementation(() => Promise.resolve(expected));
       const object = Prompt.forSecret(message, {}, validator);
       try {
-        const actual = await object.read(process.stdin, process.stdout);
+        const actual = await object.read(process);
         expect(actual).toBe(expected);
         expect(stub1).toHaveBeenCalledTimes(1);
         expect(stub1).toHaveBeenCalledWith(
@@ -142,7 +204,7 @@ describe("Prompt", () => {
         .spyOn(promptly, "prompt")
         .mockImplementation(() => Promise.resolve(expected));
       try {
-        const actual = await obj.read(process.stdin, process.stdout);
+        const actual = await obj.read(process);
         expect(actual).toBe(expected);
         expect(stub1).toHaveBeenCalledTimes(1);
         expect(stub1).toHaveBeenCalledWith(`${intro} [y/n]`, expect.anything());
@@ -170,7 +232,7 @@ describe("Prompt", () => {
             return Promise.resolve(toReturn);
           });
         try {
-          const actual = await obj.read(process.stdin, process.stdout);
+          const actual = await obj.read(process);
           expect(actual).toBe(result);
           expect(stub1).toHaveBeenCalledTimes(1);
         } finally {
@@ -197,7 +259,7 @@ describe("Prompt", () => {
             return Promise.resolve("");
           });
         try {
-          const actual = await obj.read(process.stdin, process.stdout);
+          const actual = await obj.read(process);
           expect(actual).toBe("");
           expect(stub1).toHaveBeenCalledTimes(1);
         } finally {
@@ -206,50 +268,37 @@ describe("Prompt", () => {
       },
     );
 
-    test("uses true fallback correctly", async () => {
-      const fallback = true;
-      const intro = "Intro text";
-      const obj = Prompt.forYesNo(intro, fallback);
-      const stub1 = jest
-        .spyOn(promptly, "prompt")
-        .mockImplementation((_: string, opts: any) => {
-          const { validator } = opts;
-          expect(validator("")).toStrictEqual(fallback);
-          expect(validator("n")).toBeFalsy();
-          expect(validator("y")).toBeTruthy();
-          return Promise.resolve("");
-        });
-      try {
-        const actual = await obj.read(process.stdin, process.stdout);
-        expect(actual).toBe("");
-        expect(stub1).toHaveBeenCalledTimes(1);
-        expect(stub1).toHaveBeenCalledWith(`${intro} [Y/n]`, expect.anything());
-      } finally {
-        stub1.mockRestore();
-      }
-    });
-
-    test("uses false fallback correctly", async () => {
-      const fallback = false;
-      const intro = "Intro text";
-      const obj = Prompt.forYesNo(intro, fallback);
-      const stub1 = jest
-        .spyOn(promptly, "prompt")
-        .mockImplementation((_: string, opts: any) => {
-          const { validator } = opts;
-          expect(validator("")).toStrictEqual(fallback);
-          expect(validator("n")).toBeFalsy();
-          expect(validator("y")).toBeTruthy();
-          return Promise.resolve("");
-        });
-      try {
-        const actual = await obj.read(process.stdin, process.stdout);
-        expect(actual).toStrictEqual("");
-        expect(stub1).toHaveBeenCalledTimes(1);
-        expect(stub1).toHaveBeenCalledWith(`${intro} [y/N]`, expect.anything());
-      } finally {
-        stub1.mockRestore();
-      }
-    });
+    const fallbackCases: [boolean, string][] = [
+      [true, "Y/n"],
+      [false, "y/N"],
+    ];
+    test.each(fallbackCases)(
+      "uses %p falback correctly",
+      async (fallback, hint) => {
+        const intro = "Intro text";
+        const obj = Prompt.forYesNo(intro, fallback);
+        const expected = "";
+        const stub1 = jest
+          .spyOn(promptly, "prompt")
+          .mockImplementation((_: string, opts: any) => {
+            const { validator } = opts;
+            expect(validator("")).toStrictEqual(fallback);
+            expect(validator("n")).toBeFalsy();
+            expect(validator("y")).toBeTruthy();
+            return Promise.resolve(expected);
+          });
+        try {
+          const actual = await obj.read(process);
+          expect(actual).toBe(expected);
+          expect(stub1).toHaveBeenCalledTimes(1);
+          expect(stub1).toHaveBeenCalledWith(
+            `${intro} [${hint}]`,
+            expect.anything(),
+          );
+        } finally {
+          stub1.mockRestore();
+        }
+      },
+    );
   });
 });

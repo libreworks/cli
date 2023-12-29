@@ -1,18 +1,7 @@
-import type { Predicate } from "../types.js";
+import type { InputValidator, Predicate } from "../types.js";
 import { IDENTITY, IS_EMPTY as isEmpty } from "../util/fn.js";
 
 const isNotEmpty = (v: any) => !isEmpty(v);
-
-/**
- * A function that asserts a user-supplied value is valid.
- *
- * A validator should throw an Error if the user-supplied value is invalid. It
- * must return a value; a validator may return the original argument or it may
- * transform it into another type, for example a string into a number.
- *
- * @template T - The type produced by the validator, string if not specified
- */
-export type InputValidator<T = string> = (value: any) => T;
 
 /**
  * Creates a validator thows an Error if the predicate evaluates false.

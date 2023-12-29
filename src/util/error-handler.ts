@@ -1,12 +1,12 @@
 import type { Logger } from "ts-log";
-import { Spinner } from "../io/spinner.js";
+import type { Spinner } from "../io/spinner.js";
 
 /**
  * It handles errors. What did you expect?
  */
 export class ErrorHandler {
-  #spinner: Spinner;
-  #logger: Logger;
+  readonly #spinner: Spinner;
+  readonly #logger: Logger;
 
   /**
    * Creates a new ErrorHandler.

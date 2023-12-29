@@ -58,6 +58,7 @@
   "dependencies": {
     "@libreworks/container": "^0.1.17",
     "chalk": "^5.3.0",
+    "commander": "^11.1.0",
     "logform": "^2.6.0",
     "ora": "^7.0.1",
     "promptly": "^3.2.0",

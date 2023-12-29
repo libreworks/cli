@@ -104,6 +104,10 @@
       "type": "runtime"
     },
     {
+      "name": "commander",
+      "type": "runtime"
+    },
+    {
       "name": "logform",
       "type": "runtime"
     },

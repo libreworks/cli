@@ -30,7 +30,7 @@ export type MessageFormatter = (message: string) => string;
 export type InputValidator<T = string> = (value: any) => T;
 
 /**
- * An object that contains the standard input and output streams.
+ * An object that contains the standard input, output, and error streams.
  */
 export interface StreamProvider {
   /**

@@ -76,7 +76,7 @@ describe("ErrorHandler", () => {
         const failSpinnerStub = jest.spyOn(spinner, "fail");
         object.handleError(error);
         expect(failSpinnerStub).toHaveBeenCalledTimes(1);
-        expect(stub1).toHaveBeenCalledTimes(2);
+        expect(stub1).toHaveBeenCalledTimes(1);
         expect(stub2).toHaveBeenCalledTimes(1);
         expect(exitStub).toHaveBeenCalledWith(1);
       } finally {

@@ -68,11 +68,13 @@ export function createSpinnerAwareTransport(
  *
  * @param spinner - The ora spinner.
  * @param verbosity - The logging verbosity (default=4)
+ * @param stderr - The standard error stream (default=process.stderr)
  * @returns A configured and ready-to-go winston logger.
  */
 export function createWinstonLogger(
   spinner: Ora,
-  verbosity = config.syslog.levels.warning,
+  verbosity: number = config.syslog.levels.warning,
+  stderr: NodeJS.WritableStream = process.stderr,
 ) {
   const levels = config.syslog.levels;
   const levelNames = Object.keys(levels);
@@ -80,9 +82,9 @@ export function createWinstonLogger(
     ? levelNames.find((key) => levels[key] === verbosity)
     : "warning";
 
-  const consoleTransport = new transports.Console({
+  const consoleTransport = new transports.Stream({
     format: format.combine(format.cli({ levels }), createFormatter()),
-    stderrLevels: levelNames,
+    stream: stderr,
   });
 
   const transport = createSpinnerAwareTransport(spinner, consoleTransport);

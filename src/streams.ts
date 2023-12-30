@@ -47,7 +47,7 @@ export class Streams implements StreamProvider {
 
     return new Streams(
       Input.create(stdin),
-      Output.create(stdout, stderr, outputOpts),
+      Output.create({ ...outputOpts, stderr, stdout }),
     );
   }
 

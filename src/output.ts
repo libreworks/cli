@@ -1,25 +1,49 @@
+import chalk, { Chalk, ChalkInstance } from "chalk";
 import ora, { Options } from "ora";
 import type { Logger } from "ts-log";
 import { config } from "winston";
 import { createWinstonLogger } from "./io/logs.js";
 import { Spinner, OraSpinner } from "./io/spinner.js";
+import { ErrorHandler } from "./util/error-handler.js";
 
 /**
  * The options to create a new Output helper.
  */
 export interface OutputOptions {
   /**
-   * The ora spinner name.
+   * The standard error stream
+   *
+   * @default - process.stderr
+   */
+  stderr?: NodeJS.WritableStream;
+
+  /**
+   * The standard output stream
+   *
+   * @default - process.stdout
+   */
+  stdout?: NodeJS.WritableStream;
+
+  /**
+   * The ora spinner name, or `null` to disable the spinner.
    *
    * @default - `dots2`
    */
-  spinner?: Options["spinner"];
+  spinner?: Options["spinner"] | null;
+
   /**
    * The log level to use.
    *
    * @default - 4
    */
   verbosity?: number;
+
+  /**
+   * Set to `true` to use ANSI colors, set to `false` to disable color output.
+   *
+   * @default - true
+   */
+  color?: boolean;
 }
 
 /**
@@ -33,16 +57,23 @@ export class Output {
    * @param stderr - The standard error stream
    * @param options - The configuration options
    */
-  public static create(
-    stdout: NodeJS.WritableStream,
-    stderr: NodeJS.WritableStream,
-    options: OutputOptions = {},
-  ) {
-    const { verbosity = config.syslog.levels.warning, spinner = "dots2" } =
-      options;
+  public static create(options: OutputOptions = {}) {
+    const {
+      stdout = process.stdout,
+      stderr = process.stderr,
+      verbosity = config.syslog.levels.warning,
+      spinner = "dots2",
+      color = true,
+    } = options;
 
     // Load up the Ora spinner, uses stderr.
-    const oraSpinner = ora({ spinner, stream: stderr });
+    const isSilent = spinner === null;
+    const oraSpinner = ora({
+      spinner: isSilent ? undefined : spinner,
+      stream: stderr,
+      isSilent,
+      color: color ? undefined : "gray",
+    });
 
     // Load up the Winston logging, which uses stderr, too.
     const winstonLogger = createWinstonLogger(oraSpinner, verbosity);
@@ -51,7 +82,16 @@ export class Output {
     });
     const logger = winstonLogger as unknown as Logger;
 
-    return new Output(stdout, stderr, new OraSpinner(oraSpinner), logger);
+    // Create a chalk instance depending on whether color is enabled.
+    let chalkInstance = color ? chalk : new Chalk({ level: 0 });
+
+    return new Output(
+      stdout,
+      stderr,
+      new OraSpinner(oraSpinner),
+      logger,
+      chalkInstance,
+    );
   }
 
   /**
@@ -75,22 +115,37 @@ export class Output {
   readonly #logger: Logger;
 
   /**
+   * The error handler.
+   */
+  readonly #errorHandler: ErrorHandler;
+
+  /**
+   * The chalk instance.
+   */
+  readonly #chalk: ChalkInstance;
+
+  /**
    * Creates a new Output.
    *
    * @param stdout - The stdout stream
    * @param spinner - The loading progress indicator
    * @param logger - The logging utility
+   * @param chalkInstance - The chalk instance
+   * @ignore
    */
   public constructor(
     stdout: NodeJS.WritableStream,
     stderr: NodeJS.WritableStream,
     spinner: Spinner,
     logger: Logger,
+    chalkInstance: ChalkInstance,
   ) {
     this.#stdout = stdout;
     this.#stderr = stderr;
     this.#spinner = spinner;
     this.#logger = logger;
+    this.#errorHandler = new ErrorHandler(spinner, logger);
+    this.#chalk = chalkInstance;
   }
 
   /**
@@ -117,12 +172,28 @@ export class Output {
   }
 
   /**
+   * The ANSI colors utility.
+   */
+  public get colors(): ChalkInstance {
+    return this.#chalk;
+  }
+
+  /**
+   * Displays the details of an exception and ends the program.
+   *
+   * @param error - The error to display
+   */
+  public fail(error: Error) {
+    this.#errorHandler.handleError(error);
+  }
+
+  /**
    * Writes the provided data to the output stream.
    *
    * @param buffer - The data to write
    */
   public write(buffer: string | Uint8Array) {
-    this.#stdout.write(buffer);
+    return this.#stdout.write(buffer);
   }
 
   /**

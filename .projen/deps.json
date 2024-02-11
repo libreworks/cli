@@ -108,23 +108,11 @@
       "type": "runtime"
     },
     {
-      "name": "logform",
-      "type": "runtime"
-    },
-    {
       "name": "ora",
       "type": "runtime"
     },
     {
       "name": "promptly",
-      "type": "runtime"
-    },
-    {
-      "name": "triple-beam",
-      "type": "runtime"
-    },
-    {
-      "name": "winston",
       "type": "runtime"
     },
     {

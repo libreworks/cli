@@ -242,13 +242,13 @@
       },
       "steps": [
         {
-          "exec": "npx npm-check-updates@16 --upgrade --target=minor --peer --dep=dev,peer,prod,optional --filter=@jest/globals,@types/jest,@types/node,@types/promptly,@typescript-eslint/eslint-plugin,@typescript-eslint/parser,constructs,eslint-config-prettier,eslint-import-resolver-typescript,eslint-plugin-import,eslint-plugin-prettier,eslint,jest,jest-junit,prettier,projen,standard-version,tmp-promise,ts-jest,ts-log,typedoc,typescript,@libreworks/container,chalk,commander,logform,ora,promptly,triple-beam,winston,yaml"
+          "exec": "npx npm-check-updates@16 --upgrade --target=minor --peer --dep=dev,peer,prod,optional --filter=@jest/globals,@types/jest,@types/node,@types/promptly,@typescript-eslint/eslint-plugin,@typescript-eslint/parser,constructs,eslint-config-prettier,eslint-import-resolver-typescript,eslint-plugin-import,eslint-plugin-prettier,eslint,jest,jest-junit,prettier,projen,standard-version,tmp-promise,ts-jest,ts-log,typedoc,typescript,@libreworks/container,chalk,commander,ora,promptly,yaml"
         },
         {
           "exec": "yarn install --check-files"
         },
         {
-          "exec": "yarn upgrade @jest/globals @types/jest @types/node @types/promptly @typescript-eslint/eslint-plugin @typescript-eslint/parser constructs eslint-config-prettier eslint-import-resolver-typescript eslint-plugin-import eslint-plugin-prettier eslint jest jest-junit prettier projen standard-version tmp-promise ts-jest ts-log typedoc typescript @libreworks/container chalk commander logform ora promptly triple-beam winston yaml"
+          "exec": "yarn upgrade @jest/globals @types/jest @types/node @types/promptly @typescript-eslint/eslint-plugin @typescript-eslint/parser constructs eslint-config-prettier eslint-import-resolver-typescript eslint-plugin-import eslint-plugin-prettier eslint jest jest-junit prettier projen standard-version tmp-promise ts-jest ts-log typedoc typescript @libreworks/container chalk commander ora promptly yaml"
         },
         {
           "exec": "npx projen"

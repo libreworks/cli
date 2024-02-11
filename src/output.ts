@@ -1,8 +1,8 @@
+import { EOL } from "os";
 import chalk, { Chalk, ChalkInstance } from "chalk";
 import ora, { Options } from "ora";
 import type { Logger } from "ts-log";
-import { config } from "winston";
-import { createWinstonLogger } from "./io/logs.js";
+import { LogLevel, StreamLogger } from "./io/logs.js";
 import { Spinner, OraSpinner } from "./io/spinner.js";
 import { ErrorHandler } from "./util/error-handler.js";
 
@@ -34,9 +34,9 @@ export interface OutputOptions {
   /**
    * The log level to use.
    *
-   * @default - 4
+   * @default - 2
    */
-  verbosity?: number;
+  verbosity?: LogLevel.WARN;
 
   /**
    * Set to `true` to use ANSI colors, set to `false` to disable color output.
@@ -61,7 +61,7 @@ export class Output {
     const {
       stdout = process.stdout,
       stderr = process.stderr,
-      verbosity = config.syslog.levels.warning,
+      verbosity = LogLevel.WARN,
       spinner = "dots2",
       color = true,
     } = options;
@@ -72,18 +72,30 @@ export class Output {
       spinner: isSilent ? undefined : spinner,
       stream: stderr,
       isSilent,
-      color: color ? undefined : "gray",
+      color: color ? "white" : "gray",
     });
-
-    // Load up the Winston logging, which uses stderr, too.
-    const winstonLogger = createWinstonLogger(oraSpinner, verbosity);
-    Object.defineProperty(winstonLogger, "trace", {
-      value: (msg: string) => winstonLogger.silly(msg),
-    });
-    const logger = winstonLogger as unknown as Logger;
 
     // Create a chalk instance depending on whether color is enabled.
     let chalkInstance = color ? chalk : new Chalk({ level: 0 });
+
+    // Load up the logger, which uses stderr, too.
+    const logger = new StreamLogger({
+      colors: chalkInstance,
+      stream: stderr,
+      level: verbosity,
+      writer: (stream, buffer) => {
+        if (oraSpinner.isSpinning) {
+          oraSpinner.clear();
+        }
+        try {
+          stream.write(buffer);
+        } finally {
+          if (oraSpinner.isSpinning) {
+            oraSpinner.render();
+          }
+        }
+      },
+    });
 
     return new Output(
       stdout,
@@ -188,12 +200,14 @@ export class Output {
   }
 
   /**
-   * Writes the provided data to the output stream.
+   * Writes the provided data to the output stream suffixed by a newline.
    *
    * @param buffer - The data to write
    */
   public write(buffer: string | Uint8Array) {
-    return this.#stdout.write(buffer);
+    return this.#stdout.write(
+      Buffer.concat([Buffer.from(buffer), Buffer.from(EOL)]),
+    );
   }
 
   /**

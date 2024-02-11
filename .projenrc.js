@@ -17,9 +17,6 @@ const project = new typescript.TypeScriptProject({
   deps: [
     "@libreworks/container",
     "yaml",
-    "winston",
-    "logform",
-    "triple-beam",
     "ora",
     "chalk",
     "promptly",

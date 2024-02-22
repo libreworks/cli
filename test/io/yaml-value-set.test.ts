@@ -3,8 +3,7 @@ import { jest } from "@jest/globals";
 import * as tmp from "tmp-promise";
 import { YamlValueSet } from "../../src/io/yaml-value-set.js";
 import { YamlFile } from "../../src/io/yaml.js";
-import { Primitive } from "../../src/types.js";
-import { ValueSet } from "../../src/util/value-set.js";
+import { Primitive, ValueSet } from "../../src/util/value-set.js";
 
 describe("YamlValueSet", () => {
   describe("#constructor", () => {

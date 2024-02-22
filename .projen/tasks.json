@@ -93,10 +93,10 @@
     },
     "docgen": {
       "name": "docgen",
-      "description": "Generate TypeScript API reference docs/",
+      "description": "Generate TypeScript API reference docs/api",
       "steps": [
         {
-          "exec": "typedoc src --disableSources --out docs/"
+          "exec": "typedoc src --disableSources --out docs/api"
         }
       ]
     },

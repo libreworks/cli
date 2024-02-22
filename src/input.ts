@@ -13,6 +13,7 @@ export class Input {
 
   /**
    * The stdin stream.
+   * @ignore
    */
   readonly #stdin: NodeJS.ReadableStream;
 

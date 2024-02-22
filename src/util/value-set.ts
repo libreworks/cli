@@ -1,4 +1,7 @@
-import { Primitive } from "../types.js";
+/**
+ * A primitive value that can be expressed in YAML.
+ */
+export type Primitive = number | string | boolean;
 
 /**
  * A configuration object.

@@ -1,6 +1,5 @@
 import { chmod, mkdir, writeFile } from "fs/promises";
 import { dirname } from "path";
-import { Maybe } from "../types.js";
 
 /**
  * The types that can be accepted by fs/promises.writeFile.
@@ -13,7 +12,7 @@ export type FileContent = Parameters<typeof writeFile>[1];
 export class File {
   #filename: string;
   #encoding: BufferEncoding;
-  #mode: Maybe<number>;
+  #mode?: number;
 
   /**
    * Creates a new File.
@@ -49,7 +48,7 @@ export class File {
   /**
    * @returns The file mode. (e.g. `0o644`).
    */
-  public get mode(): Maybe<number> {
+  public get mode(): number | undefined {
     return this.#mode;
   }
 

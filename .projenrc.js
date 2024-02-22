@@ -39,6 +39,7 @@ const project = new typescript.TypeScriptProject({
   prettier: true,
   codeCov: true,
   docgen: true,
+  docsDirectory: "docs/api",
 
   jestOptions: {
     jestConfig: {

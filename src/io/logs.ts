@@ -54,7 +54,7 @@ export type StreamWriter = (
 
 function defaultFormatter(entry: LogEntry, colors: ChalkInstance): string {
   const date = colors.cyanBright(
-    `[${colors.cyan(new Date(entry.time).toISOString())}]:`,
+    `[${colors.cyan(new Date(entry.time).toISOString())}]`,
   );
 
   const levels = [
@@ -87,7 +87,7 @@ function defaultFormatter(entry: LogEntry, colors: ChalkInstance): string {
     message = util.format(message, ...extra);
   }
 
-  return `${level} ${date} ${message}\n`;
+  return `${date} ${level} ${message}\n`;
 }
 
 /**
@@ -178,6 +178,7 @@ export class StreamLogger implements Logger {
     if (this.#level < LogLevel.TRACE) {
       return;
     }
+
     this.append({
       time: Date.now(),
       level: LogLevel.TRACE,
@@ -190,6 +191,7 @@ export class StreamLogger implements Logger {
     if (this.#level < LogLevel.DEBUG) {
       return;
     }
+
     this.append({
       time: Date.now(),
       level: LogLevel.DEBUG,
@@ -202,6 +204,7 @@ export class StreamLogger implements Logger {
     if (this.#level < LogLevel.INFO) {
       return;
     }
+
     this.append({
       time: Date.now(),
       level: LogLevel.INFO,
@@ -214,6 +217,7 @@ export class StreamLogger implements Logger {
     if (this.#level < LogLevel.WARN) {
       return;
     }
+
     this.append({
       time: Date.now(),
       level: LogLevel.WARN,
@@ -226,6 +230,7 @@ export class StreamLogger implements Logger {
     if (this.#level < LogLevel.ERROR) {
       return;
     }
+
     this.append({
       time: Date.now(),
       level: LogLevel.ERROR,

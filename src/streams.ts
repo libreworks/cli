@@ -1,3 +1,4 @@
+import type { WriteStream } from "tty";
 import { Input } from "./input.js";
 import { Output, OutputOptions } from "./output.js";
 import type { StreamProvider } from "./types.js";
@@ -18,14 +19,14 @@ export interface StreamsOptions extends OutputOptions {
    *
    * @default - process.stdout
    */
-  stdout?: NodeJS.WritableStream;
+  stdout?: WriteStream;
 
   /**
    * The standard error stream
    *
    * @default - process.stderr
    */
-  stderr?: NodeJS.WritableStream;
+  stderr?: WriteStream;
 }
 
 /**

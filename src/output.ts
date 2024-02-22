@@ -1,4 +1,5 @@
 import { EOL } from "os";
+import type { WriteStream } from "tty";
 import chalk, { Chalk, ChalkInstance } from "chalk";
 import ora, { Options } from "ora";
 import type { Logger } from "ts-log";
@@ -15,14 +16,14 @@ export interface OutputOptions {
    *
    * @default - process.stderr
    */
-  stderr?: NodeJS.WritableStream;
+  stderr?: WriteStream;
 
   /**
    * The standard output stream
    *
    * @default - process.stdout
    */
-  stdout?: NodeJS.WritableStream;
+  stdout?: WriteStream;
 
   /**
    * The ora spinner name, or `null` to disable the spinner.
@@ -34,12 +35,14 @@ export interface OutputOptions {
   /**
    * The log level to use.
    *
-   * @default - 2
+   * @default - `LogLevel.WARN`
    */
-  verbosity?: LogLevel.WARN;
+  verbosity?: LogLevel;
 
   /**
    * Set to `true` to use ANSI colors, set to `false` to disable color output.
+   *
+   * This setting is ignored if the terminal doesn't support color anyway.
    *
    * @default - true
    */
@@ -108,31 +111,37 @@ export class Output {
 
   /**
    * The stdout stream.
+   * @ignore
    */
-  readonly #stdout: NodeJS.WritableStream;
+  readonly #stdout: WriteStream;
 
   /**
    * The stderr stream.
+   * @ignore
    */
-  readonly #stderr: NodeJS.WritableStream;
+  readonly #stderr: WriteStream;
 
   /**
    * The loading progress indicator.
+   * @ignore
    */
   readonly #spinner: Spinner;
 
   /**
    * The logging utility.
+   * @ignore
    */
   readonly #logger: Logger;
 
   /**
    * The error handler.
+   * @ignore
    */
   readonly #errorHandler: ErrorHandler;
 
   /**
    * The chalk instance.
+   * @ignore
    */
   readonly #chalk: ChalkInstance;
 
@@ -146,8 +155,8 @@ export class Output {
    * @ignore
    */
   public constructor(
-    stdout: NodeJS.WritableStream,
-    stderr: NodeJS.WritableStream,
+    stdout: WriteStream,
+    stderr: WriteStream,
     spinner: Spinner,
     logger: Logger,
     chalkInstance: ChalkInstance,
@@ -172,14 +181,14 @@ export class Output {
   /**
    * Gets the stdout stream.
    */
-  public get stdout(): NodeJS.WritableStream {
+  public get stdout(): WriteStream {
     return this.#stdout;
   }
 
   /**
    * Gets the stderr stream.
    */
-  public get stderr(): NodeJS.WritableStream {
+  public get stderr(): WriteStream {
     return this.#stderr;
   }
 

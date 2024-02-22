@@ -1,4 +1,5 @@
-import { Readable, Writable } from "stream";
+import { Readable } from "stream";
+import { WriteStream } from "tty";
 import { Input } from "../src/input.js";
 import { Output } from "../src/output.js";
 import { Streams } from "../src/streams.js";
@@ -38,7 +39,7 @@ describe("Streams", () => {
     });
 
     test("Returns a custom stream", async () => {
-      const stdout = new Writable();
+      const stdout = new WriteStream(2);
       const obj = Streams.create({ stdout });
       expect(obj.stdout).toBe(stdout);
     });
@@ -51,7 +52,7 @@ describe("Streams", () => {
     });
 
     test("Returns a custom stream", async () => {
-      const stderr = new Writable();
+      const stderr = new WriteStream(2);
       const obj = Streams.create({ stderr });
       expect(obj.stderr).toBe(stderr);
     });

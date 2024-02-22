@@ -1,7 +1,6 @@
 import { join } from "path";
 import { YamlFile } from "./yaml.js";
-import { Primitive } from "../types.js";
-import { ValueSet } from "../util/value-set.js";
+import { Primitive, ValueSet } from "../util/value-set.js";
 
 /**
  * Loads a value set from a YAML file and allows modifications.
@@ -72,8 +71,8 @@ export class YamlValueSet {
   public get(
     group: string,
     key: string,
-    defaultValue?: Primitive,
-  ): Primitive | undefined {
+    defaultValue?: number | string | boolean,
+  ): number | string | boolean | undefined {
     return this.#settings.get(group, key, defaultValue);
   }
 

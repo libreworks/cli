@@ -14,21 +14,21 @@ export interface OutputOptions {
   /**
    * The standard error stream
    *
-   * @default - process.stderr
+   * @default - `process.stderr`
    */
   stderr?: WriteStream;
 
   /**
    * The standard output stream
    *
-   * @default - process.stdout
+   * @default - `process.stdout`
    */
   stdout?: WriteStream;
 
   /**
    * The ora spinner name, or `null` to disable the spinner.
    *
-   * @default - `dots2`
+   * @default - `"dots2"`
    */
   spinner?: Options["spinner"] | null;
 
@@ -44,7 +44,7 @@ export interface OutputOptions {
    *
    * This setting is ignored if the terminal doesn't support color anyway.
    *
-   * @default - true
+   * @default - `true`
    */
   color?: boolean;
 }

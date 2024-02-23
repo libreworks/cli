@@ -1,9 +1,5 @@
 import promptly, { Options as PromptlyOptions } from "promptly";
-import type {
-  MessageFormatter,
-  InputValidator,
-  StreamProvider,
-} from "./types.js";
+import type { Formatter, Validator, StreamProvider } from "./types.js";
 import { IDENTITY } from "./util/fn.js";
 import {
   createEmptyValidator,
@@ -18,7 +14,7 @@ export interface PromptOptions
   /**
    * A function to format the message displayed before the user input.
    */
-  readonly formatter?: MessageFormatter;
+  readonly formatter?: Formatter;
 }
 
 /**
@@ -35,7 +31,7 @@ export class Prompt<T = string> {
   public static forSecret(
     message: string,
     options?: PromptOptions,
-    validator?: InputValidator<string>,
+    validator?: Validator<string>,
   ) {
     return new Prompt(message, validator, {
       ...options,
@@ -78,7 +74,7 @@ export class Prompt<T = string> {
   /**
    * The message producer function; must return a string
    */
-  readonly #formatter: MessageFormatter;
+  readonly #formatter: Formatter;
 
   /**
    * Creates a new Prompt.
@@ -94,7 +90,7 @@ export class Prompt<T = string> {
    */
   constructor(
     message: string,
-    validator?: InputValidator<T>,
+    validator?: Validator<T>,
     options: PromptOptions = {},
   ) {
     this.#message = message;
@@ -115,7 +111,7 @@ export class Prompt<T = string> {
    */
   public required<V = string>(
     failureMessage: string,
-    validator?: InputValidator<V>,
+    validator?: Validator<V>,
   ) {
     return new Prompt(
       this.#message,
@@ -135,7 +131,7 @@ export class Prompt<T = string> {
   public matching<V = string>(
     pattern: RegExp | string,
     failureMessage: string,
-    validator?: InputValidator<V>,
+    validator?: Validator<V>,
   ) {
     return new Prompt(
       this.#message,

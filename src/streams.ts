@@ -10,21 +10,21 @@ export interface StreamsOptions extends OutputOptions {
   /**
    * The standard input stream
    *
-   * @default - process.stdin
+   * @default - `process.stdin`
    */
   stdin?: NodeJS.ReadableStream;
 
   /**
    * The standard output stream
    *
-   * @default - process.stdout
+   * @default - `process.stdout`
    */
   stdout?: WriteStream;
 
   /**
    * The standard error stream
    *
-   * @default - process.stderr
+   * @default - `process.stderr`
    */
   stderr?: WriteStream;
 }
@@ -83,14 +83,14 @@ export class Streams implements StreamProvider {
   /**
    * Gets the stdout stream.
    */
-  public get stdout(): NodeJS.WritableStream {
+  public get stdout(): WriteStream {
     return this.#output.stdout;
   }
 
   /**
    * Gets the stderr stream.
    */
-  public get stderr(): NodeJS.WritableStream {
+  public get stderr(): WriteStream {
     return this.#output.stderr;
   }
 

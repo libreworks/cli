@@ -1,4 +1,4 @@
-import type { InputValidator, Predicate } from "../types.js";
+import type { Validator, Predicate } from "../types.js";
 import { IDENTITY, IS_EMPTY as isEmpty } from "../util/fn.js";
 
 const isNotEmpty = (v: any) => !isEmpty(v);
@@ -14,10 +14,10 @@ const isNotEmpty = (v: any) => !isEmpty(v);
 export function createPredicateValidator<T>(
   failureMessage: string,
   predicate: Predicate,
-  validator?: InputValidator<T>,
-): InputValidator<T> {
+  validator?: Validator<T>,
+): Validator<T> {
   const filter =
-    validator instanceof Function ? validator : (IDENTITY as InputValidator<T>);
+    validator instanceof Function ? validator : (IDENTITY as Validator<T>);
   return (v: any) => {
     if (!predicate(v)) {
       throw new Error(failureMessage);
@@ -35,8 +35,8 @@ export function createPredicateValidator<T>(
  */
 export function createEmptyValidator<T = string>(
   failureMessage: string,
-  validator?: InputValidator<T>,
-): InputValidator<T> {
+  validator?: Validator<T>,
+): Validator<T> {
   return createPredicateValidator(failureMessage, isNotEmpty, validator);
 }
 
@@ -51,8 +51,8 @@ export function createEmptyValidator<T = string>(
 export function createRegExpValidator<T = string>(
   pattern: RegExp | string,
   failureMessage: string,
-  validator?: InputValidator<T>,
-): InputValidator<T> {
+  validator?: Validator<T>,
+): Validator<T> {
   const regexp = pattern instanceof RegExp ? pattern : new RegExp(`${pattern}`);
   return createPredicateValidator(
     failureMessage,

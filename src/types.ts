@@ -6,7 +6,7 @@ export type Predicate<T = any> = (input: T) => boolean;
 /**
  * A function that accepts and returns a string, possibly modifying the value.
  */
-export type MessageFormatter = (message: string) => string;
+export type Formatter = (message: string) => string;
 
 /**
  * A function that asserts a user-supplied value is valid.
@@ -17,7 +17,7 @@ export type MessageFormatter = (message: string) => string;
  *
  * @template T - The type produced by the validator, string if not specified
  */
-export type InputValidator<T = string> = (value: any) => T;
+export type Validator<T = string> = (value: any) => T;
 
 /**
  * An object that contains the standard input, output, and error streams.

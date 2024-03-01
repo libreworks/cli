@@ -43,6 +43,23 @@ describe("Output", () => {
     });
   });
 
+  describe("#fail", () => {
+    it("should do its thing", async function () {
+      const exitStub = jest.spyOn(process, "exit").mockReturnThis();
+      try {
+        const stderr = new WriteStream(2);
+        const writeSpy = jest.spyOn(stderr, "write").mockReturnValue(true);
+        const error = new Error("Problem");
+        const object = Output.create({ stderr });
+        object.fail(error);
+        expect(writeSpy).toHaveBeenCalled();
+        expect(exitStub).toHaveBeenCalledWith(1);
+      } finally {
+        jest.restoreAllMocks();
+      }
+    });
+  });
+
   describe("#loading", () => {
     test("should return the resolved value", async () => {
       const stderr = new WriteStream(2);
@@ -69,15 +86,23 @@ describe("Output", () => {
   });
 
   describe("#create", () => {
-    test("should proxy to the delegate transport when spinner is off", () => {
+    test("should not issue cursor directions if spinner is null ", () => {
       const stderr = new WriteStream(2);
       const writeSpy = jest
         .spyOn(stderr, "write")
         .mockImplementation(() => true);
-      const object = Output.create({ stderr });
+      const clearLineSpy = jest
+        .spyOn(stderr, "clearLine")
+        .mockImplementation(() => true);
+      const cursorToSpy = jest
+        .spyOn(stderr, "cursorTo")
+        .mockImplementation(() => true);
+      const object = Output.create({ stderr, spinner: null });
       const message = "Testing";
       object.logger.warn(message);
       expect(writeSpy).toHaveBeenCalled();
+      expect(clearLineSpy).not.toHaveBeenCalled();
+      expect(cursorToSpy).not.toHaveBeenCalled();
     });
 
     test("should proxy to the delegate transport when spinner is on", () => {

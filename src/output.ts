@@ -56,8 +56,6 @@ export class Output {
   /**
    * Creates a new Output helper.
    *
-   * @param stdout - The standard output stream
-   * @param stderr - The standard error stream
    * @param options - The configuration options
    */
   public static create(options: OutputOptions = {}) {
@@ -105,7 +103,7 @@ export class Output {
       stderr,
       new OraSpinner(oraSpinner),
       logger,
-      chalkInstance,
+      chalkInstance
     );
   }
 
@@ -159,7 +157,7 @@ export class Output {
     stderr: WriteStream,
     spinner: Spinner,
     logger: Logger,
-    chalkInstance: ChalkInstance,
+    chalkInstance: ChalkInstance
   ) {
     this.#stdout = stdout;
     this.#stderr = stderr;
@@ -215,7 +213,7 @@ export class Output {
    */
   public write(buffer: string | Uint8Array) {
     return this.#stdout.write(
-      Buffer.concat([Buffer.from(buffer), Buffer.from(EOL)]),
+      Buffer.concat([Buffer.from(buffer), Buffer.from(EOL)])
     );
   }
 

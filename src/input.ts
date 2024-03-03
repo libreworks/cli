@@ -21,7 +21,6 @@ export class Input {
    * Creates a new Input.
    *
    * @param stdin - The stdin stream.
-   * @param stdout - The stdout stream.
    */
   public constructor(stdin: NodeJS.ReadableStream) {
     this.#stdin = stdin;

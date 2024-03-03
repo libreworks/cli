@@ -6,7 +6,7 @@
 
 ```javascript
 import { Command } from "commander";
-import { Streams, LogLevel } from "./lib/index.js";
+import { Streams, LogLevel } from "@libreworks/cli";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -18,17 +18,23 @@ async function makeLogEntries(logger, colors) {
   }
 }
 
-const streams = Streams.create({ verbosity: LogLevel.TRACE, color: true });
-const { input, output } = streams;
+const { input, output } = Streams.create({
+  verbosity: LogLevel.TRACE,
+  color: true,
+});
 
 const handler = async function (options, cmd) {
+  // Send data as-is to stdout.
   output.write("You called the handler!");
 
+  // Use the logger, which writes to stderr.
   output.logger.info("Handler invoked", { options });
   output.logger.info(`Testing ${output.colors.red("123")}`);
 
   await Promise.all([
+    // Send logs to stderr at regular intervals.
     makeLogEntries(output.logger, output.colors),
+    // Show a loading indicator for 5 seconds.
     output.loading(sleep(5000), "Reticulating Splines"),
   ]);
 
@@ -37,6 +43,7 @@ const handler = async function (options, cmd) {
   try {
     throw new Error("A Big Problem");
   } catch (e) {
+    // Stop the spinner, display the error, and exit.
     output.fail(e);
   }
 };

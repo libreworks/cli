@@ -13,20 +13,6 @@ export interface StreamsOptions extends OutputOptions {
    * @default - `process.stdin`
    */
   stdin?: NodeJS.ReadableStream;
-
-  /**
-   * The standard output stream
-   *
-   * @default - `process.stdout`
-   */
-  stdout?: WriteStream;
-
-  /**
-   * The standard error stream
-   *
-   * @default - `process.stderr`
-   */
-  stderr?: WriteStream;
 }
 
 /**
@@ -48,7 +34,7 @@ export class Streams implements StreamProvider {
 
     return new Streams(
       Input.create(stdin),
-      Output.create({ ...outputOpts, stderr, stdout }),
+      Output.create({ ...outputOpts, stderr, stdout })
     );
   }
 
@@ -65,8 +51,8 @@ export class Streams implements StreamProvider {
   /**
    * Creates a new Streams instance.
    *
-   * @param stdin - The stdin stream.
-   * @param stdout - The stdout stream.
+   * @param input - The input helper.
+   * @param output - The output helper.
    */
   public constructor(input: Input, output: Output) {
     this.#input = input;

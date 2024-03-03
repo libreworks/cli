@@ -7,7 +7,7 @@
 ```typescript
 #!/usr/bin/env node
 import { Command } from "commander";
-import { Streams } from "./lib/index.js";
+import { Streams } from "@libreworks/cli";
 
 const { output } = Streams.create({});
 

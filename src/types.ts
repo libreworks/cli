@@ -1,3 +1,5 @@
+import type { WriteStream } from "tty";
+
 /**
  * A function that returns true or false based on the first argument.
  */
@@ -31,10 +33,10 @@ export interface StreamProvider {
   /**
    * The stdout stream.
    */
-  stdout: NodeJS.WritableStream;
+  stdout: WriteStream;
 
   /**
    * The stderr stream.
    */
-  stderr: NodeJS.WritableStream;
+  stderr: WriteStream;
 }

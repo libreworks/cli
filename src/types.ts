@@ -2,6 +2,8 @@ import type { WriteStream } from "tty";
 
 /**
  * A function that returns true or false based on the first argument.
+ *
+ * @template T - The type accepted by the predicate
  */
 export type Predicate<T = any> = (input: T) => boolean;
 

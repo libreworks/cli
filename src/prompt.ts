@@ -33,7 +33,7 @@ export class Prompt<T = string> {
   public static forSecret(
     message: string,
     options?: PromptOptions,
-    validator?: Validator<string>
+    validator?: Validator<string>,
   ) {
     return new Prompt(message, validator, {
       ...options,
@@ -61,7 +61,7 @@ export class Prompt<T = string> {
     }
     return new Prompt<boolean>(
       message,
-      createRegExpValidator(regexp, "You must enter Y, y, N, or n", filter)
+      createRegExpValidator(regexp, "You must enter Y, y, N, or n", filter),
     ).withHint(hint);
   }
 
@@ -95,7 +95,7 @@ export class Prompt<T = string> {
   constructor(
     message: string,
     validator?: Validator<T>,
-    options: PromptOptions = {}
+    options: PromptOptions = {},
   ) {
     this.#message = message;
     this.#options = { ...options };
@@ -115,12 +115,12 @@ export class Prompt<T = string> {
    */
   public required<V = string>(
     failureMessage: string,
-    validator?: Validator<V>
+    validator?: Validator<V>,
   ) {
     return new Prompt(
       this.#message,
       createEmptyValidator(failureMessage, validator),
-      { ...this.#options, formatter: this.#formatter }
+      { ...this.#options, formatter: this.#formatter },
     );
   }
 
@@ -135,12 +135,12 @@ export class Prompt<T = string> {
   public matching<V = string>(
     pattern: RegExp | string,
     failureMessage: string,
-    validator?: Validator<V>
+    validator?: Validator<V>,
   ) {
     return new Prompt(
       this.#message,
       createRegExpValidator(pattern, failureMessage, validator),
-      { ...this.#options, formatter: this.#formatter }
+      { ...this.#options, formatter: this.#formatter },
     );
   }
 
@@ -175,11 +175,11 @@ export class Prompt<T = string> {
 
       // Use Promptly to send the message to the user and collect their input.
       // If the prompted value is invalid, promptly will catch error and retry.
-      return ((await promptly.prompt(message, {
+      return (await promptly.prompt(message, {
         ...this.#options,
         input: streams.stdin,
         output: streams.stdout,
-      })) as unknown) as T;
+      })) as unknown as T;
     } catch (e) {
       // Handle the error caused by the user sending an interruption signal.
       // @ts-ignore

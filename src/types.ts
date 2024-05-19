@@ -17,7 +17,7 @@ export type StreamWriter = (
 /**
  * A function that returns true or false based on the first argument.
  *
- * @template T - The type accepted by the predicate
+ * @typeParam T - The type accepted by the predicate
  */
 export type Predicate<T = any> = (input: T) => boolean;
 
@@ -33,7 +33,7 @@ export type Formatter = (message: string) => string;
  * must return a value; a validator may return the original argument or it may
  * transform it into another type, for example a string into a number.
  *
- * @template T - The type produced by the validator, string if not specified
+ * @typeParam T - The type produced by the validator, string if not specified
  */
 export type Validator<T = string> = (value: any) => T;
 

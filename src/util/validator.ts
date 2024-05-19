@@ -10,6 +10,7 @@ const isNotEmpty = (v: any) => !isEmpty(v);
  * @param predicate - A function that returns true if the argument is valid
  * @param validator - A function to transform the result once validation succeeds
  * @returns The validator function
+ * @typeParam T - The type returned by the validator
  */
 export function createPredicateValidator<T>(
   failureMessage: string,
@@ -32,6 +33,7 @@ export function createPredicateValidator<T>(
  * @param failureMessage - The message to show if validation fails
  * @param validator - A function to transform the result once validation succeeds
  * @returns The validator function
+ * @typeParam T - The type returned by the validator (string by default)
  */
 export function createEmptyValidator<T = string>(
   failureMessage: string,
@@ -47,6 +49,7 @@ export function createEmptyValidator<T = string>(
  * @param failureMessage - The message to show if validation fails
  * @param validator - A function to transform the result once validation succeeds
  * @returns The validator function
+ * @typeParam T - The type returned by the validator (string by default)
  */
 export function createRegExpValidator<T = string>(
   pattern: RegExp | string,

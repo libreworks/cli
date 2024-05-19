@@ -20,7 +20,7 @@ export interface PromptOptions
 /**
  * A prompt for the user to complete.
  *
- * @template T - The type produced by the prompt, string if not specified
+ * @typeParam T - The type produced by the prompt, string if not specified
  */
 export class Prompt<T = string> {
   /**
@@ -90,7 +90,7 @@ export class Prompt<T = string> {
    * @param message - The message to display before the prompt.
    * @param validator - The validator function; must return sanitized input.
    * @param options - The construction options.
-   * @template T - The type produced by the prompt, string if not specified
+   * @typeParam T - The type produced by the prompt, string if not specified
    */
   constructor(
     message: string,
@@ -112,6 +112,7 @@ export class Prompt<T = string> {
    * @param failureMessage - The message to display for invalid values
    * @param validator - A function to transform the user entry
    * @returns A new Prompt with the validation applied
+   * @typeParam V - The type returned by the validator (string by default)
    */
   public required<V = string>(
     failureMessage: string,
@@ -131,6 +132,7 @@ export class Prompt<T = string> {
    * @param failureMessage - The message to show if validation fails
    * @param validator - The function to transform the result once validation succeeds
    * @returns A new Prompt with the validation applied
+   * @typeParam V - The type returned by the validator (string by default)
    */
   public matching<V = string>(
     pattern: RegExp | string,

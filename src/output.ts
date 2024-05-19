@@ -67,6 +67,7 @@ export interface OutputHelper {
    * @param promise - The promise to watch
    * @param text - Optional; the text to display alongside the loading indicator
    * @returns The original promise
+   * @typeParam T - The resolved type of the Promise
    */
   spinDuring<T>(promise: Promise<T>, text?: string): Promise<T>;
 }

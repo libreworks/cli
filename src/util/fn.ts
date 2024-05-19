@@ -1,5 +1,9 @@
 /**
  * A function that returns whatever is passed in.
+ *
+ * @param a - The value to return
+ * @returns The first (and only) argument
+ * @typeParam T - The type accepted and returned by the function.
  */
 export const IDENTITY = <T>(a: T) => a;
 

@@ -4,6 +4,9 @@ import { Output, OutputHelper } from "./output.js";
 
 /**
  * A Commander object with helpful output utilities.
+ *
+ * @typeParam Args - The type of arguments this Command supports
+ * @typeParam Opts - The type of options this Command supports
  */
 export class Program<
   Args extends any[] = [],
@@ -77,6 +80,7 @@ export class Program<
    *
    * @param fn - The action function to wrap
    * @returns A function that delegates to the one provided.
+   * @typeParam T - The type returned by `fn`
    */
   public wrap<T>(
     fn: (this: this, ...args: [...Args, Opts, this]) => T,

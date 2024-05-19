@@ -1,15 +1,30 @@
 /* "‥I'm Spinner." 🦏 */
 
 import type { Ora } from "ora";
+import { StreamWriter } from "../types.js";
 
 /**
  * A loading progress indicator
  */
 export interface Spinner {
   /**
-   * If the spinner is active, fail it.
+   * If the spinner is active, indicate completion.
+   *
+   * @param text - The message to show in addition to the checkmark
    */
-  fail(): void;
+  succeed(text?: string): void;
+
+  /**
+   * If the spinner is active, indicate failure.
+   *
+   * @param text - The message to show in addition to the X
+   */
+  fail(text?: string): void;
+
+  /**
+   * Hide the spinner.
+   */
+  disable(): void;
 
   /**
    * Spins the loading indicator as long as the supplied promise is in-flight.
@@ -18,7 +33,7 @@ export interface Spinner {
    * @param text - The text to show next to the spinner.
    * @returns The original promise.
    */
-  spinForPromise<T>(promise: Promise<T>, text?: string): Promise<T>;
+  during<T>(promise: Promise<T>, text?: string): Promise<T>;
 }
 
 /**
@@ -43,13 +58,41 @@ export class OraSpinner implements Spinner {
     return this.#spinner;
   }
 
-  /**
-   * If the ora spinner is active, fail it.
-   */
-  public fail() {
+  public succeed(text?: string) {
     if (this.#spinner.isSpinning) {
-      this.#spinner.fail();
+      this.#spinner.succeed(text);
     }
+  }
+
+  public fail(text?: string) {
+    if (this.#spinner.isSpinning) {
+      this.#spinner.fail(text);
+    }
+  }
+
+  public disable(): void {
+    // @ts-ignore: this setter definitely exists.
+    this.#spinner.isSilent = true;
+  }
+
+  /**
+   * Create a stream writer function that can accommodate the Ora spinner.
+   *
+   * @returns A function that can be used for log output.
+   */
+  public createStreamWriter(): StreamWriter {
+    return (stream, buffer) => {
+      if (this.#spinner.isSpinning) {
+        this.#spinner.clear();
+      }
+      try {
+        stream.write(buffer);
+      } finally {
+        if (this.#spinner.isSpinning) {
+          this.#spinner.render();
+        }
+      }
+    };
   }
 
   /**
@@ -59,10 +102,7 @@ export class OraSpinner implements Spinner {
    * @param text - The text to show next to the spinner.
    * @returns The original promise.
    */
-  public async spinForPromise<T>(
-    promise: Promise<T>,
-    text?: string,
-  ): Promise<T> {
+  public async during<T>(promise: Promise<T>, text?: string): Promise<T> {
     this.#spinner.start(text);
     try {
       await promise;

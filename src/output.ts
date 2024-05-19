@@ -5,7 +5,71 @@ import ora, { Options } from "ora";
 import type { Logger } from "ts-log";
 import { LogLevel, StreamLogger } from "./io/logs.js";
 import { Spinner, OraSpinner } from "./io/spinner.js";
-import { ErrorHandler } from "./util/error-handler.js";
+
+/**
+ * A utility for producing output on stdout and stderr.
+ */
+export interface OutputHelper {
+  /**
+   * Gets the loading indicator.
+   *
+   * @returns The loading indicator
+   */
+  get spinner(): Spinner;
+
+  /**
+   * Gets the logging utility.
+   *
+   * @returns The logging utility
+   */
+  get log(): Logger;
+
+  /**
+   * Gets the stdout stream.
+   */
+  get stdout(): WriteStream;
+
+  /**
+   * Gets the stderr stream.
+   */
+  get stderr(): WriteStream;
+
+  /**
+   * The ANSI colors utility.
+   */
+  get colors(): ChalkInstance;
+
+  /**
+   * Displays an error (and fails the spinner if it's active).
+   *
+   * @param message - The error to display
+   */
+  displayError(message: string): void;
+
+  /**
+   * Displays the details of an exception. Invokes `.displayError()`.
+   *
+   * @param error - The error to display
+   */
+  fail(error: Error): void;
+
+  /**
+   * Writes the provided data to the output stream suffixed by a newline.
+   *
+   * @param buffer - The data to write
+   * @returns Whether the operation was successful
+   */
+  write(buffer: string | Uint8Array): boolean;
+
+  /**
+   * Displays a loading indicator to the user.
+   *
+   * @param promise - The promise to watch
+   * @param text - Optional; the text to display alongside the loading indicator
+   * @returns The original promise
+   */
+  spinDuring<T>(promise: Promise<T>, text?: string): Promise<T>;
+}
 
 /**
  * The options to create a new Output helper.
@@ -33,13 +97,6 @@ export interface OutputOptions {
   spinner?: Options["spinner"] | null;
 
   /**
-   * The log level to use.
-   *
-   * @default - `LogLevel.WARN`
-   */
-  verbosity?: LogLevel;
-
-  /**
    * Set to `true` to use ANSI colors, set to `false` to disable color output.
    *
    * This setting is ignored if the terminal doesn't support color anyway.
@@ -52,7 +109,7 @@ export interface OutputOptions {
 /**
  * You can use this object to interact with the output to the user.
  */
-export class Output {
+export class Output implements OutputHelper {
   /**
    * Creates a new Output helper.
    *
@@ -62,7 +119,6 @@ export class Output {
     const {
       stdout = process.stdout,
       stderr = process.stderr,
-      verbosity = LogLevel.WARN,
       spinner = "dots2",
       color = true,
     } = options;
@@ -70,41 +126,24 @@ export class Output {
     // Load up the Ora spinner, uses stderr.
     const isSilent = spinner === null;
     const oraSpinner = ora({
-      spinner: isSilent ? undefined : spinner,
       stream: stderr,
       isSilent,
-      color: color ? "white" : "gray",
+      spinner: isSilent ? undefined : spinner,
+      color: "white",
     });
+    const stderrSpinner = new OraSpinner(oraSpinner);
 
     // Create a chalk instance depending on whether color is enabled.
-    let chalkInstance = color ? chalk : new Chalk({ level: 0 });
+    const chalkInstance = color ? chalk : new Chalk({ level: 0 });
 
     // Load up the logger, which uses stderr, too.
     const logger = new StreamLogger({
       colors: chalkInstance,
       stream: stderr,
-      level: verbosity,
-      writer: (stream, buffer) => {
-        if (oraSpinner.isSpinning) {
-          oraSpinner.clear();
-        }
-        try {
-          stream.write(buffer);
-        } finally {
-          if (oraSpinner.isSpinning) {
-            oraSpinner.render();
-          }
-        }
-      },
+      writer: stderrSpinner.createStreamWriter(),
     });
 
-    return new Output(
-      stdout,
-      stderr,
-      new OraSpinner(oraSpinner),
-      logger,
-      chalkInstance,
-    );
+    return new Output(stdout, stderr, stderrSpinner, logger, chalkInstance);
   }
 
   /**
@@ -129,13 +168,7 @@ export class Output {
    * The logging utility.
    * @ignore
    */
-  readonly #logger: Logger;
-
-  /**
-   * The error handler.
-   * @ignore
-   */
-  readonly #errorHandler: ErrorHandler;
+  readonly #logger: StreamLogger;
 
   /**
    * The chalk instance.
@@ -156,75 +189,77 @@ export class Output {
     stdout: WriteStream,
     stderr: WriteStream,
     spinner: Spinner,
-    logger: Logger,
+    logger: StreamLogger,
     chalkInstance: ChalkInstance,
   ) {
     this.#stdout = stdout;
     this.#stderr = stderr;
     this.#spinner = spinner;
     this.#logger = logger;
-    this.#errorHandler = new ErrorHandler(spinner, logger);
     this.#chalk = chalkInstance;
   }
 
-  /**
-   * Gets the logging utility.
-   *
-   * @returns The logging utility
-   */
-  public get logger(): Logger {
+  public get spinner(): Spinner {
+    return this.#spinner;
+  }
+
+  public get log(): Logger {
     return this.#logger;
   }
 
-  /**
-   * Gets the stdout stream.
-   */
   public get stdout(): WriteStream {
     return this.#stdout;
   }
 
-  /**
-   * Gets the stderr stream.
-   */
   public get stderr(): WriteStream {
     return this.#stderr;
   }
 
-  /**
-   * The ANSI colors utility.
-   */
   public get colors(): ChalkInstance {
     return this.#chalk;
   }
 
   /**
-   * Displays the details of an exception and ends the program.
-   *
-   * @param error - The error to display
+   * Hide the spinner.
    */
-  public fail(error: Error) {
-    this.#errorHandler.handleError(error);
+  public disableSpinner() {
+    this.#spinner.disable();
   }
 
   /**
-   * Writes the provided data to the output stream suffixed by a newline.
-   *
-   * @param buffer - The data to write
+   * Do not use ANSI codes in any program output.
    */
+  public disableColor() {
+    this.#chalk.level = 0;
+  }
+
+  /**
+   * Increase or decrease the verbosity of logs.
+   *
+   * @param level - The new log level
+   */
+  public setLogLevel(level: LogLevel) {
+    this.#logger.setLevel(level);
+  }
+
+  public displayError(message: string) {
+    this.#spinner.fail();
+    this.#logger.error(message);
+  }
+
+  public fail(error: Error) {
+    const { name, message, stack } = error;
+    this.displayError(`[${name}] ${message}`);
+    this.#logger.debug(stack);
+  }
+
   public write(buffer: string | Uint8Array) {
     return this.#stdout.write(
       Buffer.concat([Buffer.from(buffer), Buffer.from(EOL)]),
     );
   }
 
-  /**
-   * Displays a loading indicator to the user.
-   *
-   * @param promise - The promise to watch
-   * @param text - Optional; the text to display alongside the loading indicator
-   * @returns The original promise
-   */
-  public loading<T>(promise: Promise<T>, text?: string): Promise<T> {
-    return this.#spinner.spinForPromise(promise, text);
+  public spinDuring<T>(promise: Promise<T>, text?: string): Promise<T> {
+    return this.#spinner.during(promise, text);
   }
 }

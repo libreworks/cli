@@ -1,6 +1,20 @@
 import type { WriteStream } from "tty";
 
 /**
+ * Writes a buffer to the stream.
+ */
+export type StreamWriter = (
+  /**
+   * @param - The destination stream
+   */
+  stream: NodeJS.WritableStream,
+  /**
+   * @param - The buffer to write
+   */
+  buffer: string | Uint8Array,
+) => void;
+
+/**
  * A function that returns true or false based on the first argument.
  *
  * @template T - The type accepted by the predicate

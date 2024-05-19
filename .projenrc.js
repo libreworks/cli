@@ -21,6 +21,7 @@ const project = new typescript.TypeScriptProject({
     "chalk",
     "promptly",
     "commander",
+    "@commander-js/extra-typings",
   ],
   devDeps: ["@jest/globals", "@types/promptly", "ts-log", "tmp-promise"],
 

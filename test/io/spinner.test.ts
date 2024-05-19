@@ -42,7 +42,7 @@ describe("Spinner", function () {
       const stub2 = jest.spyOn(spinner, "succeed");
       const object = new OraSpinner(spinner as unknown as Ora);
       const promise = Promise.resolve({ foo: "bar" });
-      await object.spinForPromise(promise);
+      await object.during(promise);
       expect(stub).toHaveBeenCalledTimes(1);
       expect(stub2).toHaveBeenCalledTimes(1);
     });
@@ -66,7 +66,7 @@ describe("Spinner", function () {
         }, 10);
       });
       try {
-        await object.spinForPromise(promise);
+        await object.during(promise);
       } catch (e) {
         // Expected.
       }

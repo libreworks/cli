@@ -1,6 +1,7 @@
 import util from "util";
 import chalk, { ChalkInstance } from "chalk";
 import type { Logger } from "ts-log";
+import type { StreamWriter } from "../types.js";
 
 /**
  * The log granularity.
@@ -37,20 +38,6 @@ export type LogEntryFormatter = (
    */
   colors: ChalkInstance,
 ) => string;
-
-/**
- * Writes a buffer to the stream.
- */
-export type StreamWriter = (
-  /**
-   * @param - The destination stream
-   */
-  stream: NodeJS.WritableStream,
-  /**
-   * @param - The buffer to write
-   */
-  buffer: string | Uint8Array,
-) => void;
 
 function defaultFormatter(entry: LogEntry, colors: ChalkInstance): string {
   const date = colors.cyanBright(
@@ -99,7 +86,7 @@ export interface StreamLoggerOptions {
    *
    * @default - process.stderr
    */
-  stream?: NodeJS.WritableStream;
+  readonly stream?: NodeJS.WritableStream;
 
   /**
    * The chalk instance to use.
@@ -110,6 +97,8 @@ export interface StreamLoggerOptions {
 
   /**
    * Ignore log entries above this level.
+   *
+   * @default - LogLevel.WARN
    */
   level?: LogLevel;
 
@@ -131,12 +120,12 @@ export class StreamLogger implements Logger {
   /**
    * The destination stream.
    */
-  #stream: NodeJS.WritableStream;
+  readonly #stream: NodeJS.WritableStream;
 
   /**
    * The ANSI color utility.
    */
-  #colors: ChalkInstance;
+  readonly #colors: ChalkInstance;
 
   /**
    * Entries with levels above this value will be ignored.
@@ -147,6 +136,7 @@ export class StreamLogger implements Logger {
    * The function used to format log entries written to the stream.
    */
   #formatter: LogEntryFormatter;
+
   /**
    * The function used to write buffers to the stream.
    */
@@ -161,7 +151,7 @@ export class StreamLogger implements Logger {
     const {
       stream = process.stderr,
       colors = chalk,
-      level = LogLevel.INFO,
+      level = LogLevel.WARN,
       formatter,
       writer,
     } = options;
@@ -172,6 +162,11 @@ export class StreamLogger implements Logger {
     this.#formatter =
       typeof formatter === "function" ? formatter : defaultFormatter;
     this.#writer = typeof writer === "function" ? writer : (s, b) => s.write(b);
+  }
+
+  public setLevel(level: LogLevel) {
+    this.#level = level;
+    return this;
   }
 
   public trace(message?: any, ...optionalParams: any[]): void {

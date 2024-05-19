@@ -45,7 +45,6 @@ describe("Output", () => {
 
   describe("#fail", () => {
     it("should do its thing", async function () {
-      const exitStub = jest.spyOn(process, "exit").mockReturnThis();
       try {
         const stderr = new WriteStream(2);
         const writeSpy = jest.spyOn(stderr, "write").mockReturnValue(true);
@@ -53,7 +52,6 @@ describe("Output", () => {
         const object = Output.create({ stderr });
         object.fail(error);
         expect(writeSpy).toHaveBeenCalled();
-        expect(exitStub).toHaveBeenCalledWith(1);
       } finally {
         jest.restoreAllMocks();
       }
@@ -68,7 +66,10 @@ describe("Output", () => {
       jest.spyOn(stderr, "cursorTo").mockImplementation(() => true);
       const object = Output.create({ stderr });
       const expected = Symbol("foobar");
-      const actual = await object.loading(Promise.resolve(expected), "Foobar");
+      const actual = await object.spinDuring(
+        Promise.resolve(expected),
+        "Foobar",
+      );
       expect(actual).toBe(expected);
       jest.restoreAllMocks();
     });
@@ -99,7 +100,7 @@ describe("Output", () => {
         .mockImplementation(() => true);
       const object = Output.create({ stderr, spinner: null });
       const message = "Testing";
-      object.logger.warn(message);
+      object.log.warn(message);
       expect(writeSpy).toHaveBeenCalled();
       expect(clearLineSpy).not.toHaveBeenCalled();
       expect(cursorToSpy).not.toHaveBeenCalled();
@@ -122,12 +123,12 @@ describe("Output", () => {
       const promise = new Promise((_, reject) => {
         rejectHandle = reject;
       });
-      object.loading(promise).then(
+      object.spinDuring(promise).then(
         () => true,
         () => {},
       );
       const message = "Testing";
-      object.logger.warn(message);
+      object.log.warn(message);
       rejectHandle();
       expect(writeSpy).toHaveBeenCalled();
       expect(clearLineSpy).toHaveBeenCalledTimes(1);

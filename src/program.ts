@@ -1,137 +1,100 @@
-import { Command } from "commander";
-import { Streams } from "./streams.js";
+import { Command, OptionValues } from "@commander-js/extra-typings";
+import type { Logger } from "ts-log";
+import { Output, OutputHelper } from "./output.js";
 
 /**
- * Arguments to create a new Program instance.
+ * A Commander object with helpful output utilities.
  */
-export interface ProgramOptions {
+export class Program<
+  Args extends any[] = [],
+  Opts extends OptionValues = {},
+> extends Command<Args, Opts> {
   /**
-   * The name of the program.
-   */
-  name?: string;
-
-  /**
-   * The program version (e.g. `1.2.3`)
-   */
-  version?: string;
-
-  /**
-   * The description of this program.
-   */
-  description?: string;
-}
-
-/**
- * The CLI program.
- */
-export class Program {
-  /**
-   * Create a new Program instance.
-   *
-   * @param options - The configuration options.
-   */
-  public static create(options: ProgramOptions = {}) {
-    // Load up the Commander Command object.
-    const command = new Command(options.name);
-    if (options.version) {
-      command.version(options.version);
-    }
-    if (options.description) {
-      command.description(options.description);
-    }
-    command
-      .option(
-        "-v, --verbose",
-        "increases the verbosity of logs sent to stderr (maximum three times)",
-        (_, previous) => previous + 1,
-        1,
-      )
-      .option("--no-spinner", "hides the loading indicator")
-      .option("--no-color", "disables ANSI color codes in output")
-      .parse();
-
-    const commandOpts = command.opts();
-    return new Program(
-      command,
-      Streams.create({
-        verbosity: commandOpts.verbose,
-        color: commandOpts.color,
-        spinner: commandOpts.spinner === false ? null : undefined,
-      }),
-    );
-  }
-
-  /**
-   * The streams helper.
-   */
-  readonly #streams: Streams;
-
-  /**
-   * The command line parsing utility.
-   */
-  readonly #command: Command;
-
-  /**
-   * Creates a new CLI program.
-   *
-   * @param command - The Commander object.
-   * @param streams - The Streams helper.
+   * The output utility.
    * @ignore
    */
-  public constructor(command: Command, streams: Streams) {
-    this.#command = command;
-    this.#streams = streams;
+  readonly #output: Output;
+
+  public constructor(output: Output, name?: string) {
+    super(name);
+    this.#output = output;
+
+    const { stdout, stderr } = output;
+
+    this.configureOutput({
+      writeOut: (s) => stdout.write(s),
+      writeErr: (s) => stderr.write(s),
+      getOutHelpWidth: () => stdout.columns,
+      getErrHelpWidth: () => stderr.columns,
+      outputError: (s) =>
+        output.displayError(s.startsWith("error: ") ? s.substring(7) : s),
+    });
+
+    const cmd = this.option(
+      "-v, --verbose",
+      "increases the verbosity of logs (-v, -vv, -vvv)",
+      (_, previous) => previous + 1,
+      1,
+    )
+      .option("--no-spinner", "hides the loading indicator")
+      .option("--no-color", "disables ANSI color codes in output");
+
+    // @ts-ignore: "verbose" absolutely exists
+    this.on("option:verbose", () => output.setLogLevel(cmd.opts().verbose));
+    this.on("option:no-spinner", () => output.disableSpinner());
+    this.on("option:no-color", () => output.disableColor());
   }
 
   /**
-   * The command line parsing utility.
+   * Gets the logging utility.
+   *
+   * @returns The logging utility
    */
-  public get command(): Command {
-    return this.#command;
+  public get log(): Logger {
+    return this.#output.log;
   }
 
   /**
-   * The stream helper.
+   * Get the output utility.
+   *
+   * @returns The output utility.
    */
-  public get streams(): Streams {
-    return this.#streams;
+  public get output(): OutputHelper {
+    return this.#output;
+  }
+
+  public createCommand(name?: string) {
+    return new Program(this.#output, name);
   }
 
   /**
-   * Catch any errors issued by a function.
+   * Wraps an action handler.
+   *
+   * The returned function will catch any errors issued by the original. It will
+   * display the loading indicator if the original function returns a Promise.
+   * Finally, it will write to stdout whatever is returned from the original
+   * function.
    *
    * @param fn - The action function to wrap
    * @returns A function that delegates to the one provided.
    */
-  public wrap<T>(fn: (...args: any[]) => T): (...args: any[]) => Promise<void> {
+  public wrap<T>(
+    fn: (this: this, ...args: [...Args, Opts, this]) => T,
+  ): (this: this, ...args: [...Args, Opts, this]) => Promise<void> {
     return async (...args: any[]) => {
       try {
         let awaited: Awaited<T> | undefined;
+        // @ts-ignore: TS2684
         const result = Promise.resolve(fn(...args));
         if (typeof result.then === "function") {
-          awaited = await this.#streams.output.loading(result);
+          awaited = await this.#output.spinDuring(result);
         }
         if (awaited) {
-          this.#streams.output.write(String(awaited));
+          this.#output.write(String(awaited));
         }
       } catch (e) {
-        this.#streams.output.fail(e as Error);
+        this.#output.fail(e as Error);
       }
     };
-  }
-
-  /**
-   * The journey of a thousand miles begins with a single step.
-   */
-  public async start() {
-    try {
-      // Build the dependency injection container.
-      // const container = await this.buildContainer();
-      // Register commands with Commander.
-      // await registerCommands(this.#command, container);
-    } catch (startupError) {
-      // Any errors which occur during the batch load can be handled here.
-      this.#streams.output.fail(startupError as Error);
-    }
   }
 }

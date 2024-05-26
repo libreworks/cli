@@ -1,6 +1,7 @@
 import { Command, OptionValues } from "@commander-js/extra-typings";
 import type { Logger } from "ts-log";
 import { Output, OutputHelper } from "./output.js";
+import { IS_PROMISE } from "./util/fn.js";
 
 /**
  * A Commander object with helpful output utilities.
@@ -18,6 +19,12 @@ export class Program<
    */
   readonly #output: Output;
 
+  /**
+   * Create a new Program instance.
+   *
+   * @param output - The output helper
+   * @param name - The name of this program
+   */
   public constructor(output: Output, name?: string) {
     super(name);
     this.#output = output;
@@ -83,15 +90,16 @@ export class Program<
    * @typeParam T - The type returned by `fn`
    */
   public wrap<T>(
-    fn: (this: this, ...args: [...Args, Opts, this]) => T,
+    fn: (this: this, ...args: [...Args, Opts, this]) => T | Promise<T>,
   ): (this: this, ...args: [...Args, Opts, this]) => Promise<void> {
-    return async (...args: any[]) => {
+    return async (...args: [...Args, Opts, this]) => {
       try {
-        let awaited: Awaited<T> | undefined;
-        // @ts-ignore: TS2684
-        const result = Promise.resolve(fn(...args));
-        if (typeof result.then === "function") {
+        let awaited: T;
+        const result = fn.apply(this, args);
+        if (IS_PROMISE(result)) {
           awaited = await this.#output.spinDuring(result);
+        } else {
+          awaited = result;
         }
         if (awaited) {
           this.#output.write(String(awaited));

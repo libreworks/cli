@@ -2,6 +2,8 @@ import { EOL } from "os";
 import { WriteStream } from "tty";
 import { jest } from "@jest/globals";
 import chalk from "chalk";
+import { LogLevel } from "../src/io/logs.js";
+import { Spinner } from "../src/io/spinner.js";
 import { Output } from "../src/output.js";
 
 describe("Output", () => {
@@ -43,6 +45,26 @@ describe("Output", () => {
     });
   });
 
+  describe("#disableColor", () => {
+    test("should disable color on the chalk instance", () => {
+      const object = Output.create({});
+      object.disableColor();
+      expect(object.colors.level).toStrictEqual(0);
+    });
+  });
+
+  describe("#setLogLevel", () => {
+    test("should behave as expected", () => {
+      const stderr = new WriteStream(2);
+      const writeSpy = jest.spyOn(stderr, "write").mockReturnValue(true);
+      const object = Output.create({ stderr });
+      const expected = LogLevel.SILENT;
+      object.setLogLevel(expected);
+      object.log.warn("Message");
+      expect(writeSpy).not.toHaveBeenCalled();
+    });
+  });
+
   describe("#fail", () => {
     it("should do its thing", async function () {
       try {
@@ -59,6 +81,22 @@ describe("Output", () => {
   });
 
   describe("#loading", () => {
+    test("should behave as expected", () => {
+      const stdout = new WriteStream(1);
+      const stderr = new WriteStream(2);
+      const spinner: Spinner = {
+        succeed: () => {},
+        fail: () => {},
+        disable: () => {},
+        during: (p) => p,
+      };
+      const spy = jest.spyOn(spinner, "disable");
+      const object = new Output(stdout, stderr, spinner);
+      expect(object.spinner).toBe(spinner);
+      object.disableSpinner();
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+
     test("should return the resolved value", async () => {
       const stderr = new WriteStream(2);
       jest.spyOn(stderr, "write").mockImplementation(() => true);

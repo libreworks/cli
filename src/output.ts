@@ -190,14 +190,19 @@ export class Output implements OutputHelper {
     stdout: WriteStream,
     stderr: WriteStream,
     spinner: Spinner,
-    logger: StreamLogger,
-    chalkInstance: ChalkInstance,
+    logger?: StreamLogger,
+    chalkInstance: ChalkInstance = chalk,
   ) {
+    this.#chalk = chalkInstance;
     this.#stdout = stdout;
     this.#stderr = stderr;
+    this.#logger =
+      logger ||
+      new StreamLogger({
+        colors: chalkInstance,
+        stream: stderr,
+      });
     this.#spinner = spinner;
-    this.#logger = logger;
-    this.#chalk = chalkInstance;
   }
 
   public get spinner(): Spinner {

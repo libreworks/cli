@@ -1,4 +1,4 @@
-import type { Validator, Predicate } from "../types.js";
+import type { Mapper, Validator, Predicate } from "../types.js";
 import { IDENTITY, IS_EMPTY as isEmpty } from "../util/fn.js";
 
 const isNotEmpty = (v: any) => !isEmpty(v);
@@ -12,13 +12,13 @@ const isNotEmpty = (v: any) => !isEmpty(v);
  * @returns The validator function
  * @typeParam T - The type returned by the validator
  */
-export function createPredicateValidator<T>(
+export function createPredicateValidator<A, B>(
   failureMessage: string,
-  predicate: Predicate,
-  validator?: Validator<T>,
-): Validator<T> {
+  predicate: Predicate<A>,
+  mapper?: Mapper<A, B>,
+): Validator<B> {
   const filter =
-    validator instanceof Function ? validator : (IDENTITY as Validator<T>);
+    mapper instanceof Function ? mapper : (IDENTITY as Mapper<A, B>);
   return (v: any) => {
     if (!predicate(v)) {
       throw new Error(failureMessage);
@@ -35,11 +35,11 @@ export function createPredicateValidator<T>(
  * @returns The validator function
  * @typeParam T - The type returned by the validator (string by default)
  */
-export function createEmptyValidator<T = string>(
+export function createEmptyValidator<A = any, B = string>(
   failureMessage: string,
-  validator?: Validator<T>,
-): Validator<T> {
-  return createPredicateValidator(failureMessage, isNotEmpty, validator);
+  mapper?: Mapper<A, B>,
+): Validator<B> {
+  return createPredicateValidator(failureMessage, isNotEmpty, mapper);
 }
 
 /**
@@ -51,15 +51,15 @@ export function createEmptyValidator<T = string>(
  * @returns The validator function
  * @typeParam T - The type returned by the validator (string by default)
  */
-export function createRegExpValidator<T = string>(
+export function createRegExpValidator<A = any, B = string>(
   pattern: RegExp | string,
   failureMessage: string,
-  validator?: Validator<T>,
-): Validator<T> {
+  mapper?: Mapper<A, B>,
+): Validator<B> {
   const regexp = pattern instanceof RegExp ? pattern : new RegExp(`${pattern}`);
   return createPredicateValidator(
     failureMessage,
     (v: any) => regexp.test(v),
-    validator,
+    mapper,
   );
 }

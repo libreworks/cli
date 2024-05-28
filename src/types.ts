@@ -27,6 +27,14 @@ export type Predicate<T = any> = (input: T) => boolean;
 export type Formatter = (message: string) => string;
 
 /**
+ * A function that transforms one value into another.
+ *
+ * @typeParam A - The incoming value
+ * @typeParam B - The outgoing value
+ */
+export type Mapper<A, B> = (input: A) => B;
+
+/**
  * A function that asserts a user-supplied value is valid.
  *
  * A validator should throw an Error if the user-supplied value is invalid. It
@@ -35,7 +43,7 @@ export type Formatter = (message: string) => string;
  *
  * @typeParam T - The type produced by the validator, string if not specified
  */
-export type Validator<T = string> = (value: any) => T;
+export type Validator<T = string> = Mapper<any, T>;
 
 /**
  * An object that contains the standard input, output, and error streams.

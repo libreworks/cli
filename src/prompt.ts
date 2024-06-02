@@ -1,5 +1,5 @@
 import promptly, { Options as PromptlyOptions } from "promptly";
-import type { Formatter, Validator, StreamProvider } from "./types.js";
+import type { Mapper, Formatter, Validator, StreamProvider } from "./types.js";
 import { IDENTITY } from "./util/fn.js";
 import {
   createEmptyValidator,
@@ -99,7 +99,6 @@ export class Prompt<T = string> {
   ) {
     this.#message = message;
     this.#options = { ...options };
-
     this.#formatter =
       options.formatter instanceof Function ? options.formatter : IDENTITY;
     this.#options.validator =
@@ -110,17 +109,20 @@ export class Prompt<T = string> {
    * Forces the user to enter a value for this prompt.
    *
    * @param failureMessage - The message to display for invalid values
-   * @param validator - A function to transform the user entry
+   * @param filter - A function to transform the user entry
    * @returns A new Prompt with the validation applied
    * @typeParam V - The type returned by the validator (string by default)
+   *
+   * @example
+   * ```typescript
+   * const requiredInt: Prompt<number> = new Prompt("Enter an integer")
+   *   .required("You must enter an integer", (v) => parseInt(v));
+   * ```
    */
-  public required<V = string>(
-    failureMessage: string,
-    validator?: Validator<V>,
-  ) {
+  public required<V = string>(failureMessage: string, filter?: Mapper<any, V>) {
     return new Prompt(
       this.#message,
-      createEmptyValidator(failureMessage, validator),
+      createEmptyValidator(failureMessage, filter),
       { ...this.#options, formatter: this.#formatter },
     );
   }
@@ -130,18 +132,24 @@ export class Prompt<T = string> {
    *
    * @param pattern - The regular expression for validation
    * @param failureMessage - The message to show if validation fails
-   * @param validator - The function to transform the result once validation succeeds
+   * @param filter - A function to transform the result once validation succeeds
    * @returns A new Prompt with the validation applied
    * @typeParam V - The type returned by the validator (string by default)
+   *
+   * @example
+   * ```typescript
+   * const letters: Prompt = new Prompt("Enter lowercase letters")
+   *   .matching(/^[a-z]+$/, "Only lowercase letters are accepted");
+   * ```
    */
   public matching<V = string>(
     pattern: RegExp | string,
     failureMessage: string,
-    validator?: Validator<V>,
+    filter?: Mapper<any, V>,
   ) {
     return new Prompt(
       this.#message,
-      createRegExpValidator(pattern, failureMessage, validator),
+      createRegExpValidator(pattern, failureMessage, filter),
       { ...this.#options, formatter: this.#formatter },
     );
   }
@@ -151,6 +159,23 @@ export class Prompt<T = string> {
    *
    * @param hint - The hint to append
    * @returns A new Prompt with the hint formatter applied
+   *
+   * @example
+   * ```typescript
+   * const validator = (v) => {
+   *   if (!["sunday", "monday"].includes(v.toLowerCase())) {
+   *     throw new Error("Enter either Sunday or Monday");
+   *   }
+   *   return v;
+   * };
+   * const defaultDay = "Sunday";
+   * // This prompt would output: `Enter a day [Sunday]: `
+   * const weekday = new Prompt(
+   *   "Enter a day",
+   *   validator,
+   *   { default: defaultDay }
+   * ).withHint(defaultDay);
+   * ```
    */
   public withHint(hint: string): Prompt<T> {
     const formatter = (m: string) => `${this.#formatter(m)} [${hint}]`;

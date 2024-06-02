@@ -24,6 +24,14 @@ export class Program<
    *
    * @param output - The output helper
    * @param name - The name of this program
+   *
+   * @example
+   * ```typescript
+   * import { Output, Program } from "@libreworks/cli";
+   *
+   * const output = Output.create({});
+   * const program = new Program(output, "My Program");
+   * ```
    */
   public constructor(output: Output, name?: string) {
     super(name);
@@ -88,6 +96,21 @@ export class Program<
    * @param fn - The action function to wrap
    * @returns A function that delegates to the one provided.
    * @typeParam T - The type returned by `fn`
+   *
+   * @example
+   * ```typescript
+   * program.action(
+   *   program.wrap(async (options, prg) => {
+   *   // The loading indicator will display during this async function.
+   *     assert(prg === program);
+   *
+   *     // Perform some async operation here.
+   *
+   *     return "This will be written to stdout";
+   *   })
+   * );
+   * await program.parseAsync();
+   * ```
    */
   public wrap<T>(
     fn: (this: this, ...args: [...Args, Opts, this]) => T | Promise<T>,

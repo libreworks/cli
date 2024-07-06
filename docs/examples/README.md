@@ -9,3 +9,4 @@
 ### Features
 
 - [Handling output](handling-output.md)
+- [Using the `.wrap()` method](using-wrap.md)

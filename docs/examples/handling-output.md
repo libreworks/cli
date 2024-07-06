@@ -7,7 +7,7 @@
 ```typescript
 import type { ChalkInstance } from "chalk";
 import type { Logger } from "ts-log";
-import { LogLevel, Output, Program } from "@libreworks/cli";
+import { Output, Program } from "@libreworks/cli";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -19,39 +19,37 @@ async function makeLogEntries(logger: Logger, colors: ChalkInstance) {
   }
 }
 
-const output = Output.create({
-  verbosity: LogLevel.TRACE,
-  color: true,
-});
+const output = Output.create({});
 
-const command = new Command("@libreworks/cli:example-handling-output")
+const program = new Program("@libreworks/cli:example-handling-output")
   .description("A test of @libreworks/cli")
-  .version("0.0.0")
-  .action(async function (options, cmd) {
-    // Send data as-is to stdout.
-    output.write("You called the handler!");
+  .version("0.0.0");
 
-    // Use the logger, which writes to stderr.
-    output.log.info("Handler invoked", { options });
-    output.log.info(`Testing ${output.colors.red("123")}`);
+program.action(async function (options, cmd) {
+  // Send data as-is to stdout.
+  output.write("You called the handler!");
 
-    await Promise.all([
-      // Send logs to stderr at regular intervals.
-      makeLogEntries(output.logger, output.colors),
+  // Use the logger, which writes to stderr.
+  output.log.info("Handler invoked", { options });
+  output.log.info(`Testing ${output.colors.red("123")}`);
 
-      // Show a loading indicator for 5 seconds.
-      output.spinDuring(sleep(5000), "Reticulating Splines"),
-    ]);
+  await Promise.all([
+    // Send logs to stderr at regular intervals.
+    makeLogEntries(output.logger, output.colors),
 
-    output.log.warn("This is a warning!");
+    // Show a loading indicator for 5 seconds.
+    output.spinDuring(sleep(5000), "Reticulating Splines"),
+  ]);
 
-    try {
-      throw new Error("A Big Problem");
-    } catch (e) {
-      // Stop the spinner and display the error.
-      output.fail(e);
-    }
-  });
+  output.log.warn("This is a warning!");
+
+  try {
+    throw new Error("A Big Problem");
+  } catch (e) {
+    // Stop the spinner and display the error.
+    output.fail(e);
+  }
+});
 
 await command.parseAsync();
 ```

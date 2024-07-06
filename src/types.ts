@@ -1,4 +1,4 @@
-import type { WriteStream } from "tty";
+import type { WriteStream } from "node:tty";
 
 /**
  * Writes a buffer to a writable stream.

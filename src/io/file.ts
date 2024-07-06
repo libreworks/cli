@@ -1,5 +1,5 @@
-import { chmod, mkdir, writeFile } from "fs/promises";
-import { dirname } from "path";
+import { chmod, mkdir, writeFile } from "node:fs/promises";
+import { dirname } from "node:path";
 
 /**
  * The types that can be accepted by fs/promises.writeFile.

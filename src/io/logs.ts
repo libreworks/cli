@@ -1,4 +1,4 @@
-import util from "util";
+import util from "node:util";
 import chalk, { ChalkInstance } from "chalk";
 import type { Logger } from "ts-log";
 import type { StreamWriter } from "../types.js";

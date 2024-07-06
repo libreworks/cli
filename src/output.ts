@@ -1,5 +1,5 @@
-import { EOL } from "os";
-import type { WriteStream } from "tty";
+import { EOL } from "node:os";
+import type { WriteStream } from "node:tty";
 import chalk, { Chalk, ChalkInstance } from "chalk";
 import ora, { Options } from "ora";
 import type { Logger } from "ts-log";
@@ -108,13 +108,30 @@ export interface OutputOptions {
 }
 
 /**
- * You can use this object to interact with the output to the user.
+ * You can use this object to control the output sent to the user.
  */
 export class Output implements OutputHelper {
   /**
    * Creates a new Output helper.
    *
-   * @param options - The configuration options
+   * @param options - Optional, an object containing configuration options
+   *
+   * @example
+   * ```typescript
+   * import cliSpinners from 'cli-spinners';
+   * import { Output } from "@libreworks/cli";
+   *
+   * // Default options
+   * Output.create({});
+   *
+   * // All options
+   * Output.create({
+   *   spinner: cliSpinners.pong,
+   *   color: false,
+   *   stdout: process.stdout,
+   *   stderr: process.stderr,
+   * });
+   * ```
    */
   public static create(options: OutputOptions = {}) {
     const {

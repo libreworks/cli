@@ -1,4 +1,4 @@
-import * as fs from "fs/promises";
+import * as fs from "node:fs/promises";
 import * as tmp from "tmp-promise";
 import { YamlFile } from "../../src/io/yaml.js";
 

@@ -1,5 +1,5 @@
-import { Readable } from "stream";
-import { WriteStream } from "tty";
+import { Readable } from "node:stream";
+import { WriteStream } from "node:tty";
 import { Input } from "../src/input.js";
 import { Output } from "../src/output.js";
 import { Streams } from "../src/streams.js";

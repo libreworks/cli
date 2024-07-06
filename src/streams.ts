@@ -1,4 +1,4 @@
-import type { WriteStream } from "tty";
+import type { WriteStream } from "node:tty";
 import { Input } from "./input.js";
 import { Output, OutputOptions } from "./output.js";
 import type { StreamProvider } from "./types.js";

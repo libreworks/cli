@@ -1,5 +1,5 @@
-import { EOL } from "os";
-import { WriteStream } from "tty";
+import { EOL } from "node:os";
+import { WriteStream } from "node:tty";
 import { jest } from "@jest/globals";
 import chalk from "chalk";
 import { LogLevel } from "../src/io/logs.js";

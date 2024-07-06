@@ -1,4 +1,4 @@
-import { WriteStream } from "tty";
+import { WriteStream } from "node:tty";
 import { jest } from "@jest/globals";
 import { StreamLogger } from "../src/io/logs";
 import { Output } from "../src/output";

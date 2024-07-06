@@ -5,20 +5,16 @@
 ### A Program With No Commands
 
 ```typescript
-#!/usr/bin/env node
-import { Command } from "commander";
-import { Streams } from "@libreworks/cli";
+import { Output, Program } from "@libreworks/cli";
 
-const { output } = Streams.create({});
+const output = Output.create({});
 
-const handler = function () {
-  output.write("You called the handler!");
-};
-
-const command = new Command("@libreworks/cli:example-no-commands")
+const command = new Program(output, "@libreworks/cli:example-no-commands")
   .description("A test of @libreworks/cli")
   .version("0.0.0")
-  .action(handler);
+  .action(function () {
+    output.write("You called the handler!");
+  });
 
-const result = await command.parseAsync();
+await command.parseAsync();
 ```

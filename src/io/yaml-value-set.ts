@@ -1,4 +1,4 @@
-import { join } from "path";
+import { join } from "node:path";
 import { YamlFile } from "./yaml.js";
 import { Primitive, ValueSet } from "../util/value-set.js";
 

@@ -1,4 +1,4 @@
-import * as path from "path";
+import * as path from "node:path";
 import { jest } from "@jest/globals";
 import * as tmp from "tmp-promise";
 import { YamlValueSet } from "../../src/io/yaml-value-set.js";

@@ -6,7 +6,7 @@
 [![GitHub release (latest SemVer)](https://img.shields.io/github/v/release/libreworks/cli?sort=semver)](https://github.com/libreworks/cli/releases)
 [![codecov](https://codecov.io/gh/libreworks/cli/branch/main/graph/badge.svg?token=OHTRGNTSPO)](https://codecov.io/gh/libreworks/cli)
 
-A simple set of utilities for command line interface programs.
+This library builds on [Commander.js](https://github.com/tj/commander.js/) and adds logging, prompting, busy indicators, and other I/O goodies.
 
 ## Installation
 
@@ -16,11 +16,24 @@ npm install @libreworks/cli
 
 This library conforms to ECMAScript Modules (ESM). You can import this module using ESM or TypeScript syntax.
 
-```TypeScript
-import { Streams } from "@libreworks/cli";
+```typescript
+import { Output, Program } from "@libreworks/cli";
 ```
 
 If you're using CommonJS, you must use [dynamic imports](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/import) instead.
+
+## Usage
+
+```typescript
+const output = Output.create({});
+const program = new Program(output, "Sample Program")
+  .description("A test of @libreworks/cli")
+  .version("0.0.1");
+  .action(function () {
+    output.write("You called the handler!");
+  });
+await program.parseAsync();
+```
 
 ## Documentation
 

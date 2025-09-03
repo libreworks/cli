@@ -51,5 +51,5 @@ program.action(async function (options, cmd) {
   }
 });
 
-await command.parseAsync();
+await program.parseAsync();
 ```
